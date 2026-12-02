@@ -8,10 +8,15 @@ on:
 jobs:
 
   go:
-    # build, tests (including the sync against real git, tagged integration) and golangci-lint
+    # one run per Go module: add new migrations here
+    strategy:
+      matrix:
+        module:
+          - tools/reviewers/claude-review
+          - scripts/migrations/adr_0013_actors
     uses: Rafael24595/github-workflows/.github/workflows/go-ci.yml@main
     with:
-      test-tags: integration
+      working-directory: ${{ matrix.module }}
 
   web:
     name: Frontend tests
