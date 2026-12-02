@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -20,13 +21,19 @@ const readOnlyTools = "Read,Glob,Grep,WebSearch,WebFetch,Agent"
 // when it could not be started.
 type runner func(ctx context.Context, dir, name string, args ...string) (stdout, stderr string, code int, err error)
 
-// reviewJob answers one request: where things are, how to run Claude Code and what time it is.
+// heartbeat is how often a run writes heartbeat_at while Claude Code works: the contract
+// asks for at least once a minute (docs/review-requests.md, ADR-0016).
+const heartbeat = time.Minute
+
+// reviewJob answers one request: where things are, how to run Claude Code, what time it is and
+// how often to beat.
 type reviewJob struct {
 	request string // the request file
 	shelf   string // the media-shelf repository (rules, schema, prompt)
 	claude  string // the Claude Code command
 	run     runner
 	now     func() time.Time
+	beat    time.Duration
 }
 
 // outcome is what the job did, for the notifier's log.
@@ -59,9 +66,13 @@ func claudeArgs(shelf, requestPath string) []string {
 	}
 }
 
+// errClosedMeanwhile tells that the owner closed the request while Claude Code worked (in
+// media-shelf-ui, a stalled request can be marked failed): it is no longer this run's to write.
+var errClosedMeanwhile = errors.New("closed meanwhile")
+
 // do claims a pending request, asks Claude Code for a proposal and writes it into the
 // request (proposed), or writes why it could not (failed). A request that is not pending is
-// left alone.
+// left alone, and so is one that is no longer this run's claim when Claude Code answers.
 func (j reviewJob) do(ctx context.Context) (outcome, error) {
 	r, err := readRequest(j.request)
 	if err != nil {
@@ -71,15 +82,40 @@ func (j reviewJob) do(ctx context.Context) (outcome, error) {
 	if status := r.text("status"); status != "pending" {
 		return outcome{message: fmt.Sprintf("%s is %s: nothing to do.", id, status)}, nil
 	}
+	claimed := j.stamp()
 	if err := j.update(func(r request) error {
-		return setAll(r, "status", "in_progress", "claimed_by", reviewer, "claimed_at", j.stamp())
+		return setAll(r, "status", "in_progress", "claimed_by", reviewer, "claimed_at", claimed, "heartbeat_at", claimed)
 	}); err != nil {
 		return outcome{}, err
 	}
+	// ours: the request is still in progress under this run's claim
+	ours := func(r request) error {
+		if r.text("status") != "in_progress" || r.text("claimed_at") != claimed {
+			return fmt.Errorf("%w (status %s)", errClosedMeanwhile, r.text("status"))
+		}
+		return nil
+	}
 
-	proposal, why := j.ask(ctx)
+	work, stop := context.WithCancelCause(ctx)
+	defer stop(nil)
+	beating := j.beatWhile(work, stop, ours)
+	proposal, why := j.ask(work)
+	stop(nil)
+	<-beating // no beat is written after this point
+	if errors.Is(context.Cause(work), errClosedMeanwhile) {
+		return outcome{message: fmt.Sprintf("%s was closed meanwhile: Claude Code was stopped and nothing was written.", id)}, nil
+	}
 	if why != "" {
-		if err := j.update(func(r request) error { return setAll(r, "status", "failed", "failure", why) }); err != nil {
+		err := j.update(func(r request) error {
+			if err := ours(r); err != nil {
+				return err
+			}
+			return setAll(r, "status", "failed", "failure", why)
+		})
+		if errors.Is(err, errClosedMeanwhile) {
+			return outcome{message: fmt.Sprintf("%s was %v; not written: %s", id, err, why), failed: true}, nil
+		}
+		if err != nil {
 			return outcome{}, err
 		}
 		return outcome{message: fmt.Sprintf("%s: failed. %s", id, why), failed: true}, nil
@@ -87,15 +123,55 @@ func (j reviewJob) do(ctx context.Context) (outcome, error) {
 	if err := setAll(proposal, "by", reviewer, "at", j.stamp()); err != nil {
 		return outcome{}, err
 	}
-	if err := j.update(func(r request) error {
+	err = j.update(func(r request) error {
+		if err := ours(r); err != nil {
+			return err
+		}
 		if err := r.set("proposal", proposal); err != nil {
 			return err
 		}
 		return r.set("status", "proposed")
-	}); err != nil {
+	})
+	if errors.Is(err, errClosedMeanwhile) {
+		return outcome{message: fmt.Sprintf("%s was %v: its proposal with %d operation(s) is dropped.", id, err, operations(proposal))}, nil
+	}
+	if err != nil {
 		return outcome{}, err
 	}
 	return outcome{message: fmt.Sprintf("%s: proposal with %d operation(s).", id, operations(proposal))}, nil
+}
+
+// beatWhile writes heartbeat_at every j.beat until ctx is done, so the owner's tool can tell a
+// slow review from a reviewer that is gone. When the request is no longer this run's (ours
+// fails: the owner marked it failed), it stops the work with errClosedMeanwhile, so Claude
+// Code does not go on for nothing. A beat that cannot be written is skipped: the next one may
+// be (on Windows a reader can hold the file for a moment). The returned channel is closed once
+// it has stopped.
+func (j reviewJob) beatWhile(ctx context.Context, stop context.CancelCauseFunc, ours func(request) error) <-chan struct{} {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ticker := time.NewTicker(j.beat)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				err := j.update(func(r request) error {
+					if err := ours(r); err != nil {
+						return err
+					}
+					return r.set("heartbeat_at", j.stamp())
+				})
+				if errors.Is(err, errClosedMeanwhile) {
+					stop(errClosedMeanwhile)
+					return
+				}
+			}
+		}
+	}()
+	return done
 }
 
 // update reads the request again, changes it and writes it: the owner's tool may have

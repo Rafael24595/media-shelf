@@ -48,7 +48,7 @@ func run(args []string) int {
 	// request is marked failed instead of being left in progress with nobody working on it.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	job := reviewJob{request: flags.Arg(0), shelf: *shelf, claude: *claude, run: execute, now: time.Now}
+	job := reviewJob{request: flags.Arg(0), shelf: *shelf, claude: *claude, run: execute, now: time.Now, beat: heartbeat}
 	out, err := job.do(ctx)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

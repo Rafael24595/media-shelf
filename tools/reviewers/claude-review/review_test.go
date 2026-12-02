@@ -49,7 +49,7 @@ func answer(message string) string {
 }
 
 func job(path string, run runner) reviewJob {
-	return reviewJob{request: path, shelf: "/repos/media-shelf", claude: "claude", run: run, now: func() time.Time { return fixedNow }}
+	return reviewJob{request: path, shelf: "/repos/media-shelf", claude: "claude", run: run, now: func() time.Time { return fixedNow }, beat: time.Hour}
 }
 
 func read(t *testing.T, path string) map[string]any {
@@ -193,6 +193,91 @@ func TestChangesMadeMeanwhileAreKept(t *testing.T) {
 	_, err := job(path, run).do(context.Background())
 	require.Nil(t, err)
 	assert.Size(t, 2, read(t, path)["notifications"], "notifications")
+}
+
+func TestARequestClosedMeanwhileIsLeftAsTheOwnerLeftIt(t *testing.T) {
+	cases := map[string]struct {
+		claude  string
+		code    int
+		dropped string
+	}{
+		"a proposal": {answer(`{"operations":[]}`), 0, "proposal with 0 operation(s) is dropped"},
+		"a failure":  {answer("no JSON here"), 0, "not written"},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			path := setup(t, "pending")
+			// the owner marks the stalled request failed while Claude Code still works
+			run := func(_ context.Context, _, _ string, _ ...string) (string, string, int, error) {
+				r, _ := readRequest(path)
+				_ = setAll(r, "status", "failed", "failure", "Abandoned by the owner")
+				_ = writeRequest(path, r)
+				return c.claude, "", c.code, nil
+			}
+			out, err := job(path, run).do(context.Background())
+			require.Nil(t, err)
+			r := read(t, path)
+			assert.DeepEqual(t, "failed", r["status"])
+			assert.DeepEqual(t, "Abandoned by the owner", r["failure"])
+			assert.Nil(t, r["proposal"], "no proposal written")
+			assert.Inside(t, c.dropped, out.message)
+			assert.Inside(t, "closed meanwhile (status failed)", out.message)
+		})
+	}
+}
+
+func TestTheRunBeatsWhileClaudeCodeWorks(t *testing.T) {
+	path := setup(t, "pending")
+	var beats []string
+	run := func(_ context.Context, _, _ string, _ ...string) (string, string, int, error) {
+		deadline := time.Now().Add(2 * time.Second)
+		for len(beats) < 2 && time.Now().Before(deadline) {
+			time.Sleep(5 * time.Millisecond)
+			if at, _ := read(t, path)["heartbeat_at"].(string); len(beats) == 0 || beats[len(beats)-1] != at {
+				beats = append(beats, at)
+			}
+		}
+		return answer(`{"operations":[]}`), "", 0, nil
+	}
+	clock := fixedNow
+	j := job(path, run)
+	j.beat = 10 * time.Millisecond
+	j.now = func() time.Time { clock = clock.Add(time.Second); return clock }
+	out, err := j.do(context.Background())
+	require.Nil(t, err)
+	assert.False(t, out.failed, "%+v", out)
+	assert.Size(t, 2, beats, "the claim beats first, then the run while Claude Code works: %v", beats)
+	r := read(t, path)
+	assert.DeepEqual(t, "proposed", r["status"])
+	assert.True(t, r["heartbeat_at"].(string) > r["claimed_at"].(string), "beats after the claim")
+}
+
+func TestARequestClosedWhileClaudeCodeWorksStopsIt(t *testing.T) {
+	path := setup(t, "pending")
+	stopped := false
+	run := func(ctx context.Context, _, _ string, _ ...string) (string, string, int, error) {
+		// the owner marks the stalled request failed; the next beat sees it
+		r, _ := readRequest(path)
+		_ = setAll(r, "status", "failed", "failure", "Abandoned by the owner")
+		_ = writeRequest(path, r)
+		select {
+		case <-ctx.Done():
+			stopped = true
+			return "", "", -1, nil
+		case <-time.After(2 * time.Second):
+			return answer(`{"operations":[]}`), "", 0, nil
+		}
+	}
+	j := job(path, run)
+	j.beat = 10 * time.Millisecond
+	out, err := j.do(context.Background())
+	require.Nil(t, err)
+	assert.True(t, stopped, "Claude Code must be stopped")
+	assert.False(t, out.failed, "%+v", out)
+	assert.Inside(t, "closed meanwhile: Claude Code was stopped", out.message)
+	r := read(t, path)
+	assert.DeepEqual(t, "failed", r["status"])
+	assert.DeepEqual(t, "Abandoned by the owner", r["failure"], "the owner's failure is kept")
 }
 
 func TestAMissingRequestIsAnError(t *testing.T) {
