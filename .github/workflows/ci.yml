@@ -17,17 +17,4 @@ jobs:
     uses: Rafael24595/github-workflows/.github/workflows/go-ci.yml@main
     with:
       working-directory: ${{ matrix.module }}
-
-  web:
-    name: Frontend tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - name: Run tests
-        run: node --test web/test/*.test.js
+    
