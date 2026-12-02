@@ -25,13 +25,22 @@ pending ──► in_progress ──► proposed ──► applied
 | `proposed` | reviewer | `proposal` written; waiting for the owner. |
 | `applied` | the tool that applies it (media-shelf-ui) | The owner approved some or all operations; `review` says which and how they went. |
 | `rejected` | the tool / the owner | Nothing applied; `review.note` says why. |
-| `failed` | reviewer | The reviewer could not finish; `failure` says why. |
+| `failed` | reviewer, or the owner for a stalled request | The reviewer could not finish; `failure` says why. |
 
 A request in `applied`, `rejected` or `failed` is final; further work is a new request. To
 retry a failed request, a tool creates a new one with the same `kind`, `photos`, `entries` and
 `note`, and sets `superseded_by` on the failed one to the new id. A final request may be
 deleted by the owner (its file removed); open ones (`pending`, `in_progress`, `proposed`) may
 not, because a reviewer may still be writing them or a proposal is still undecided.
+
+While it works, a reviewer may beat: write `heartbeat_at` at least once a minute. A request
+whose reviewer beats is stalled when its last beat is more than 5 minutes old; any other
+request left `pending` or `in_progress` is stalled after the notifiers' time limit (the longest
+`timeout_seconds` of the command notifiers; counted from `claimed_at`, or `created` while
+pending). The owner may mark a stalled request `failed`, with a `failure` saying so, and then
+retry or delete it (ADR-0016). Hence a reviewer reads the request again before writing its
+answer or a beat and writes only if the request is still `in_progress` under its own
+`claimed_at`; otherwise it drops its answer (and stops working).
 Reviewers never change the data files: only the owner's approval does, through a tool that
 validates every operation (media-shelf-ui).
 
@@ -50,8 +59,9 @@ validates every operation (media-shelf-ui).
 | `entries` | list of ids | creator | Review-queue entries concerned (`review`). |
 | `note` | text | creator | Instructions from the owner. |
 | `claimed_by`, `claimed_at` | text, time | reviewer | |
+| `heartbeat_at` | time | reviewer | Last beat of a reviewer that beats, at least once a minute while `in_progress` (ADR-0016). |
 | `proposal` | object | reviewer | See below. |
-| `failure` | text | reviewer | Why the request failed. |
+| `failure` | text | reviewer (or the owner's tool, ADR-0016) | Why the request failed. |
 | `notifications` | list | tool | `{notifier, at, ok, message}` for each notification sent. |
 | `review` | object | tool | `{at, note, results: [{index, status, id, message}]}` after applying or rejecting. |
 | `superseded_by` | text | tool | On a failed request: the id of the request that retried it. |
@@ -121,7 +131,7 @@ They are optional and outside the tools' code; a notifier points to one.
 
 | Adapter | What it does |
 |---|---|
-| `claude-review/` (+ `review-prompt.md`) | Go program (ADR-0012), Windows and Linux. Marks the request `in_progress`, runs Claude Code non-interactively in this repository with read-only tools (read, search the web, agents; no file writes) and the data repository readable, and writes the JSON proposal it returns into the request (`proposed`), or `failed` with the reason. |
+| `claude-review/` (+ `review-prompt.md`) | Go program (ADR-0012), Windows and Linux. Marks the request `in_progress`, runs Claude Code non-interactively in this repository with read-only tools (read, search the web, agents; no file writes) and the data repository readable, and writes the JSON proposal it returns into the request (`proposed`), or `failed` with the reason, also when it is stopped by Ctrl+C or by closing its window. While Claude Code works it beats every minute; if the owner closed the request meanwhile it stops Claude Code and writes nothing (ADR-0016). |
 
 ### claude-review
 
