@@ -117,6 +117,10 @@ func (j reviewJob) update(change func(request) error) error {
 // ask runs Claude Code and returns its proposal, or why there is none.
 func (j reviewJob) ask(ctx context.Context) (request, string) {
 	stdout, stderr, code, err := j.run(ctx, j.shelf, j.claude, claudeArgs(j.shelf, j.request)...)
+	if ctx.Err() != nil {
+		// stopped by run's signals: whatever Claude Code printed is cut short
+		return nil, "Interrupted before Claude Code answered: the reviewer was stopped (Ctrl+C, its window closed or the computer shut down). Send the request again."
+	}
 	if err != nil {
 		return nil, "Could not run Claude Code (is the claude command installed and signed in?): " + err.Error()
 	}

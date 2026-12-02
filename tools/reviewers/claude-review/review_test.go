@@ -164,6 +164,23 @@ func TestFailuresAreWrittenIntoTheRequest(t *testing.T) {
 	}
 }
 
+func TestAnInterruptedReviewIsAFailure(t *testing.T) {
+	path := setup(t, "pending")
+	ctx, cancel := context.WithCancel(context.Background())
+	var calls []call
+	stopped := func(c context.Context, dir, name string, args ...string) (string, string, int, error) {
+		cancel() // the signal arrives while Claude Code is working, which is killed
+		return fake(`{"type":"res`, "", -1, nil, &calls)(c, dir, name, args...)
+	}
+	out, err := job(path, stopped).do(ctx)
+	require.Nil(t, err)
+	r := read(t, path)
+	failure, _ := r["failure"].(string)
+	assert.True(t, out.failed, "outcome %+v", out)
+	assert.DeepEqual(t, "failed", r["status"], "not left in progress")
+	assert.Inside(t, "Interrupted before Claude Code answered", failure)
+}
+
 func TestChangesMadeMeanwhileAreKept(t *testing.T) {
 	path := setup(t, "pending")
 	// the owner's tool adds a notification while Claude Code works

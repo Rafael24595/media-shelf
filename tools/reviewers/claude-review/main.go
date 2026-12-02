@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"syscall"
 	"time"
 )
 
@@ -42,7 +43,10 @@ func run(args []string) int {
 		return 2
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	// Ctrl+C (os.Interrupt), and closing the console window, logging off or shutting down
+	// (SIGTERM; on Windows the system then waits a few seconds): Claude Code is stopped and the
+	// request is marked failed instead of being left in progress with nobody working on it.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	job := reviewJob{request: flags.Arg(0), shelf: *shelf, claude: *claude, run: execute, now: time.Now}
 	out, err := job.do(ctx)
