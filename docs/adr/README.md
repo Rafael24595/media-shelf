@@ -22,6 +22,7 @@ in an ADR before it is applied.
 | [0012](0012-claude-reviewer-adapter-in-go.md) | Claude reviewer adapter in Go | Accepted (partially superseded by ADR-0014) | 2026-11-16 |
 | [0013](0013-actors-column.md) | `actors` column for movies, video games and series | Accepted | 2026-11-16 |
 | [0014](0014-go-assert-in-go-tests.md) | go-assert in the tests of the Go programs | Accepted | 2026-11-18 |
+| [0015](0015-data-repository-template.md) | Template repository for the data | Accepted | 2026-12-02 |
 
 ## Process
 
@@ -34,8 +35,10 @@ in an ADR before it is applied.
      validator in the `media-shelf-ui` project, with tests;
    - in `media-shelf-data`, migrate the files as described in the ADR's *Migration* section
      and set `schema_version` in `shelf.json` to the new version (same commit there);
+   - in `media-shelf-data-template`, update the headers of the changed files, `shelf.json`
+     and, if the rules change, the README (ADR-0015);
    - add the ADR to the index above.
-4. Run `media-shelf-ui validate` — it must report no errors.
+4. Run `media-shelf-ui validate` on the data and on the template — both must report no errors.
 5. ADRs are immutable once accepted. To reverse or amend one, write a new ADR and set the
    old one's status to **Superseded by ADR-NNNN**.
 6. Rejected proposals are kept with status **Rejected**.

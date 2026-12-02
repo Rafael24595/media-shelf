@@ -37,8 +37,9 @@ it: locations are configuration.
    `csv-schema.md`. (b) In `media-shelf-data`: migrate the data and set `shelf.json`'s
    `schema_version` to the new version, in one commit (the previous commit is the pre-migration
    state; there are no archive copies, ADR-0009). Until (b), the validator flags the data
-   and the UI refuses to write. Keep `media-shelf-data/README.md` accurate: it is that
-   repository's only documentation.
+   and the UI refuses to write. Keep the README of `media-shelf-data-template` accurate: it
+   is the only documentation of every data repository, and `media-shelf-data` copies it
+   (ADR-0015). Its headers and `shelf.json` follow every schema change too.
 4. **The schema wins.** Read `docs/csv-schema.md` (and `schema/schema.json` for exact
    vocabularies) before writing data. If they, the validator and the data disagree, stop and
    report it.

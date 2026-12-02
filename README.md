@@ -10,7 +10,7 @@ like, why, and how items get into them. The data and the tooling live next to it
 | Repository | What it holds |
 |---|---|
 | **media-shelf** (this one) | The data definition, its decisions (ADRs), the agents and the reviewer adapter |
-| [media-shelf-data](https://github.com/Rafael24595/media-shelf-data) | The data: one CSV file per media type, the review queue and the manifest |
+| media-shelf-data | The data: one CSV file per media type, the review queue and the manifest. Each owner keeps their own, created from [media-shelf-data-template](https://github.com/Rafael24595/media-shelf-data-template) (ADR-0015) |
 | [media-shelf-ui](https://github.com/Rafael24595/media-shelf-ui) | A local web interface to browse and edit the data, and the reference validator |
 
 The three repositories are usually checked out in one common folder, but no tool assumes it:
@@ -38,9 +38,10 @@ for programs, and `media-shelf-ui validate` checks the data against it.
 
 The definition only changes through an ADR, accepted before it is applied (see
 [`docs/adr/README.md`](docs/adr/README.md)). A change takes two steps: here, the ADR plus a new
-`version` in the schema and its description; in media-shelf-data, the migrated data plus the
-new version in its manifest (`shelf.json`). While the two versions differ, the validator
-reports it and the web interface refuses to write.
+`version` in the schema and its description, and the same change in media-shelf-data-template;
+in each data repository, the migrated data plus the new version in its manifest
+(`shelf.json`). While the two versions differ, the validator reports it and the web interface
+refuses to write.
 
 ## Cataloging with Claude
 
