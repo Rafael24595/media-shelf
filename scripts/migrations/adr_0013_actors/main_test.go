@@ -33,13 +33,17 @@ func TestAddColumnRefuses(t *testing.T) {
 	}
 }
 
+// writeFile writes one data file of a test.
+func writeFile(t *testing.T, dir, name, body string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestMigrate(t *testing.T) {
 	dir := t.TempDir()
-	write := func(name, body string) {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
+	write := func(name, body string) { writeFile(t, dir, name, body) }
 	write("shelf.json", `{"schema_version": "ADR-0008"}`)
 	write("movies.csv", "id,tags,reviewed\nMOV-0001,tom-hanks|drama,false\n")
 	write("video_games.csv", "id,tags,reviewed,platform\n")
@@ -69,10 +73,10 @@ func TestMigrate(t *testing.T) {
 
 func TestMigrateWritesNothingWhenAFileFails(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "shelf.json"), []byte(`{"schema_version": "ADR-0008"}`), 0o644)
-	os.WriteFile(filepath.Join(dir, "movies.csv"), []byte("id,tags\nMOV-0001,\n"), 0o644)
-	os.WriteFile(filepath.Join(dir, "video_games.csv"), []byte("id,tags,actors\n"), 0o644)
-	os.WriteFile(filepath.Join(dir, "series.csv"), []byte("id,tags\n"), 0o644)
+	writeFile(t, dir, "shelf.json", `{"schema_version": "ADR-0008"}`)
+	writeFile(t, dir, "movies.csv", "id,tags\nMOV-0001,\n")
+	writeFile(t, dir, "video_games.csv", "id,tags,actors\n")
+	writeFile(t, dir, "series.csv", "id,tags\n")
 	if err := migrate(dir); err == nil {
 		t.Fatal("expected an error")
 	}

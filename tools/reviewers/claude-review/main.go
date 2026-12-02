@@ -31,7 +31,7 @@ func run(args []string) int {
 	shelf := flags.String("shelf", "", "the media-shelf repository (rules, schema and review-prompt.md)")
 	claude := flags.String("claude", "claude", "the Claude Code command")
 	flags.Usage = func() {
-		fmt.Fprintln(flags.Output(), "usage: claude-review -shelf <media-shelf> [-claude <command>] <request file>")
+		_, _ = fmt.Fprintln(flags.Output(), "usage: claude-review -shelf <media-shelf> [-claude <command>] <request file>")
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
