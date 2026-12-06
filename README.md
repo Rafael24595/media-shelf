@@ -32,8 +32,8 @@ CLAUDE.md                   the rules Claude follows when working on the invento
 ## The data definition
 
 [`docs/csv-schema.md`](docs/csv-schema.md) describes every file and column: ids, titles in
-their original language, formats, condition, review status, actors and the vocabularies of
-genres, tags and platforms. [`schema/schema.json`](schema/schema.json) states the same rules
+their original language, formats, condition, review status, actors, countries and the
+vocabularies of genres, tags, platforms and countries. [`schema/schema.json`](schema/schema.json) states the same rules
 for programs, and `media-shelf-ui validate` checks the data against it.
 
 The definition only changes through an ADR, accepted before it is applied (see

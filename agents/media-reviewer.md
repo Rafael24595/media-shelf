@@ -40,7 +40,7 @@ detect duplicates.
    - `schema_gap`: describe the gap precisely; the resolution is an ADR, not a row.
 4. Research as `media-cataloger` does (reliable sources, original title in the original
    language and romanized per the schema, first release date, own-words synopsis, canonical
-   genres and tags). Never invent data: what you cannot confirm stays empty and is flagged.
+   genres and tags, countries as ISO codes). Never invent data: what you cannot confirm stays empty and is flagged.
 5. Check every proposed new row against the existing data: an existing row may need a new
    format instead (one row per title).
 6. If the photos and sources are not enough, do not force a resolution: propose keeping the

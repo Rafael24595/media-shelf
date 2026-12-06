@@ -38,7 +38,10 @@ auditor's job.
    - `synopsis`: 1–2 sentences in English, written in your own words — never copied;
    - `tags`: a few useful lowercase English tags, hyphens instead of spaces, canonical forms only,
      people other than the cast by full name (actors go in `actors`, never in tags), never
-     repeating a genre of the row;
+     repeating a genre of the row, never a nationality (that goes in `countries`);
+   - `countries`: ISO 3166-1 alpha-2 codes, the main one first (ADR-0017): the production
+     countries of a movie or series, the developer studio's country of a video game (not the
+     publisher's), the author's country of a book; American films are `US`;
    - `actors` (movies, video games, series): the main original cast in billing order, up to
      about eight full names as credited; the original voice actors for animation and video
      games; never dubbing actors (ADR-0013); a person known under another name gets both,
@@ -61,7 +64,7 @@ One CSV block per media type found, each with that file's exact header from
 
 ```csv
 # movies.csv (media-shelf-data)
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,actors
 ,...
 ```
 

@@ -21,7 +21,7 @@ it: locations are configuration.
 | `tools/reviewers/` | Optional reviewer adapters a media-shelf-ui notifier can run (e.g. `claude-review/`: a Go program, ADR-0012, that answers a request with a proposal using Claude Code read-only). |
 | `README.md` | Overview for people: the three repositories, the definition, the agents, building claude-review. |
 | `agents/` | Source of the project agents (`media-cataloger`, `media-auditor`, `media-reviewer`). |
-| `scripts/migrations/` | Data migrations, one Go program per schema change (`adr_0013_actors/`, ADR-0013); run once, kept as history. The earlier Python ones (ADR-0003 to ADR-0005) and the retired Python validator (ADR-0006) were removed. |
+| `scripts/migrations/` | Data migrations, one Go program per schema change (`adr_0013_actors/`, ADR-0013; `adr_0017_countries/`, ADR-0017); run once, kept as history. The earlier Python ones (ADR-0003 to ADR-0005) and the retired Python validator (ADR-0006) were removed. |
 
 ## Rules
 
@@ -48,7 +48,7 @@ it: locations are configuration.
 6. **One row per title.** Several editions/formats of the same title share one row. Before
    adding, look for the title in its file (by `original_title` and by `edition_title`).
 7. **Canonical values only.** `original_title` in the original language (romanized for
-   non-Latin scripts), platforms from the vocabulary, canonical tags and genres
+   non-Latin scripts), platforms and countries from their vocabularies, canonical tags and genres
    (`schema/schema.json`; see `docs/csv-schema.md`). If a new value is needed, extend the
    vocabulary through an ADR.
 8. **Never invent data.** If a value cannot be confirmed (from the photo, the owner or a reliable

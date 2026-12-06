@@ -26,13 +26,14 @@ Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in t
    inside the file's vocabularies and scales; `release_date` format; `rating` only when
    `consumed` is `true`; `other` in `missing_items` explained in `notes`; lists separated by `|`
    with no spaces; English, lowercase, hyphenated, canonical `genre` and `tags`
-   (`schema/schema.json`); `platform` from the vocabulary; `reviewed=false`.
-2. **Facts:** check `original_title`, `creator`, `release_date` and `actors` (original cast,
-   no dubbing actors, ADR-0013) against at least one reliable
+   (`schema/schema.json`); `platform` and `countries` from their vocabularies, with no
+   nationality left in `tags`; `reviewed=false`.
+2. **Facts:** check `original_title`, `creator`, `release_date`, `actors` (original cast,
+   no dubbing actors, ADR-0013) and `countries` (ADR-0017) against at least one reliable
    source of your own (not only the cataloger's). Common mistakes to look for: the owned
    edition's date instead of the original first release; the localized title used as
    `original_title` (it must be in the original language, romanized per the schema); publisher
-   instead of developer studio; remake vs original; wrong item in a
+   instead of developer studio (in `creator` and, for `countries`, its country); remake vs original; wrong item in a
    series; inaccurate synopsis details.
 3. **Photo:** open the photo (crop the full-resolution original if needed) and confirm that
    `edition_title`, `formats`, platform, `condition` and `missing_items` match what is visible.

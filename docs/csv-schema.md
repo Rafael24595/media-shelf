@@ -7,7 +7,7 @@ machine-readable twin is [`schema/schema.json`](../schema/schema.json), which ev
 [`docs/adr/`](adr/README.md) and are only changed together, through an accepted ADR (see
 [ADR process](adr/README.md#process)).
 
-Current version: **ADR-0013** (2026-11-16)
+Current version: **ADR-0017** (2026-12-06)
 
 ## Files
 
@@ -45,16 +45,16 @@ previous commit (ADR-0009).
 
 ```csv
 # movies.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,actors
 
 # video_games.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,platform,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,platform,actors
 
 # books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,isbn,publisher,pages
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,isbn,publisher,pages
 
 # series.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,series_type,seasons,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,series_type,seasons,actors
 ```
 
 ## Common core columns (all files)
@@ -76,6 +76,7 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 | 13 | `tags` | list | No | Free tags, English, lowercase, hyphens instead of spaces, e.g. `cyberpunk\|oscar-winner`. Canonical forms only; never repeat a genre of the same row (see [Tags and genres](#tags-and-genres)). |
 | 14 | `notes` | text | No | Free notes, in English. |
 | 15 | `reviewed` | boolean | Yes | `true` = the owner confirmed the row's identification and data against the owned copy; `false` = not confirmed (default for new rows). Only the owner sets `true`. A change to `original_title`, `edition_title`, `creator`, `release_date` or `formats` not dictated by the owner resets it to `false`. |
+| 16 | `countries` | list | No | Where the title comes from, as [country codes](#countries-vocabulary), the main one first, no repeats (ADR-0017). Movies and series: the production countries, as in the credits or the title's Wikipedia article. Video games: the country of the developer studio (`creator`), not of the publisher. Books: the author's country (with several authors, theirs in the order of `creator`). "Hollywood" is not a country: American films are `US`. Empty = unknown. Not an identifying field: changing it does not reset `reviewed`. |
 
 ## Type-specific columns
 
@@ -132,6 +133,14 @@ Digital-only formats: `Digital`, `eBook`, `Audiobook`.
 
 A value never contains `|`; where a vendor name does, `/` is used instead (`Xbox Series X/S`).
 
+### `countries` vocabulary
+
+The 249 officially assigned ISO 3166-1 alpha-2 codes, in capitals (`ES`, `US`, `MX`, `GB`,
+`FR`, `JP`, `PL`…); the full list is in `schema/schema.json`. Territories with their own code
+are used as such (`HK`, `PR`). Codes no longer assigned (`SU`, `YU`, `DD`, `CS`) are not
+allowed: a title from a state that no longer exists gets the present-day country where it was
+made (a Soviet film shot by Mosfilm is `RU`). Interfaces show the codes by their names.
+
 ### `condition` scale
 
 | Value | Meaning |
@@ -181,8 +190,12 @@ their English title).
   cast goes in `actors`, never in `tags` (ADR-0013).
 - Decades are written `1980s`, `1990s`…
 - A tag never repeats one of the row's genres.
+- Nationalities are not tags: where a title comes from goes in `countries` (ADR-0017). Tags
+  about a place a title is *about* or *set in* are fine (`hong-kong` on a game set there,
+  `hollywood` on a film about it), as are styles that carry a country in their name (`anime`,
+  `nordic-noir`, `italian-exploitation`).
 - Forbidden tags: `box-set` (box-set membership goes in `edition_title`/`notes`), and the tags
-  that named actors before ADR-0013 (`adam-sandler`, `al-pacino`, `arnold-schwarzenegger`, `bill-murray`, `bob-odenkirk`, `brad-pitt`, `bruce-willis`, `bud-spencer`, `cantinflas`, `charlie-chaplin`, `charlie-sheen`, `charlton-heston`, `christian-bale`, `christopher-lee`, `clint-eastwood`, `daniel-day-lewis`, `dean-martin`, `denzel-washington`, `eddie-murphy`, `jackie-chan`, `jerry-lewis`, `jet-li`, `jim-carrey`, `john-wayne`, `julia-roberts`, `keanu-reeves`, `kevin-costner`, `kurt-russell`, `leslie-nielsen`, `martin-lawrence`, `mel-gibson`, `michael-douglas`, `nicolas-cage`, `rob-schneider`, `robert-de-niro`, `robin-williams`, `ryan-gosling`, `sacha-baron-cohen`, `sean-connery`, `stephen-chow`, `sylvester-stallone`, `terence-hill`, `tom-cruise`, `tom-hanks`, `van-damme`, `viggo-mortensen`, `vin-diesel`, `will-ferrell`): those people go in `actors`.
+  that named actors before ADR-0013 (`adam-sandler`, `al-pacino`, `arnold-schwarzenegger`, `bill-murray`, `bob-odenkirk`, `brad-pitt`, `bruce-willis`, `bud-spencer`, `cantinflas`, `charlie-chaplin`, `charlie-sheen`, `charlton-heston`, `christian-bale`, `christopher-lee`, `clint-eastwood`, `daniel-day-lewis`, `dean-martin`, `denzel-washington`, `eddie-murphy`, `jackie-chan`, `jerry-lewis`, `jet-li`, `jim-carrey`, `john-wayne`, `julia-roberts`, `keanu-reeves`, `kevin-costner`, `kurt-russell`, `leslie-nielsen`, `martin-lawrence`, `mel-gibson`, `michael-douglas`, `nicolas-cage`, `rob-schneider`, `robert-de-niro`, `robin-williams`, `ryan-gosling`, `sacha-baron-cohen`, `sean-connery`, `stephen-chow`, `sylvester-stallone`, `terence-hill`, `tom-cruise`, `tom-hanks`, `van-damme`, `viggo-mortensen`, `vin-diesel`, `will-ferrell`): those people go in `actors`; and the nationality tags moved to `countries` by ADR-0017 (`mexican-cinema`, `spanish-cinema`, `french-cinema`, `british-cinema`, `japanese-cinema`, `italian-cinema`, `german-cinema`, `korean-cinema`, `norwegian-cinema`, `indonesian-cinema`, `spanish-director`, `french`, `british`, `hong-kong-cinema`).
 
 The canonical tables live in `schema/schema.json` (`vocabularies`); new synonyms found later are
 added there and here through an ADR.
@@ -208,7 +221,6 @@ added there and here through an ADR.
 | `based-on-true-events` | `based-on-true-story` |
 | `biographical` | `biopic` |
 | `biography` | `biopic` |
-| `british` | `british-cinema` |
 | `comic-book` | `comic-adaptation` |
 | `con-artist` | `con-artists` |
 | `creature` | `monsters` |
@@ -218,9 +230,7 @@ added there and here through an ADR.
 | `dickens` | `charles-dickens` |
 | `dumas` | `alexandre-dumas` |
 | `ensemble` | `ensemble-cast` |
-| `french` | `french-cinema` |
 | `gangster` | `gangsters` |
-| `hong-kong-cinema` | `hong-kong` |
 | `kubrick` | `stanley-kubrick` |
 | `lovecraft` | `h-p-lovecraft` |
 | `lovecraftian` | `h-p-lovecraft` |
@@ -240,20 +250,20 @@ added there and here through an ADR.
 
 ```csv
 # movies.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,actors
-MOV-0001,Blade Runner,Blade Runner,"A blade runner must hunt down four replicants who have returned to Earth.",sci-fi|noir,Ridley Scott,Blu-ray,1982-06-25,true,4,slipcover,9,cyberpunk|classic,"Final Cut edition",true,Harrison Ford|Rutger Hauer|Sean Young
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,actors
+MOV-0001,Blade Runner,Blade Runner,"A blade runner must hunt down four replicants who have returned to Earth.",sci-fi|noir,Ridley Scott,Blu-ray,1982-06-25,true,4,slipcover,9,cyberpunk|classic,"Final Cut edition",true,US,Harrison Ford|Rutger Hauer|Sean Young
 
 # video_games.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,platform,actors
-GAM-0001,Zelda no Densetsu: Toki no Ocarina,The Legend of Zelda: Ocarina of Time,"Link travels through time to stop Ganondorf.",action-adventure,Nintendo EAD,Physical,1998-11-21,true,3,box|manual,10,nintendo|retro,"Loose cartridge",true,N64,
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,platform,actors
+GAM-0001,Zelda no Densetsu: Toki no Ocarina,The Legend of Zelda: Ocarina of Time,"Link travels through time to stop Ganondorf.",action-adventure,Nintendo EAD,Physical,1998-11-21,true,3,box|manual,10,nintendo|retro,"Loose cartridge",true,JP,N64,
 
 # books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,isbn,publisher,pages
-BOK-0001,Dune,Dune,"Paul Atreides and his family take control of the desert planet Arrakis.",sci-fi,Frank Herbert,Hardcover,1965-08-01,false,4,dust_jacket,,classic|saga,,false,,,
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,isbn,publisher,pages
+BOK-0001,Dune,Dune,"Paul Atreides and his family take control of the desert planet Arrakis.",sci-fi,Frank Herbert,Hardcover,1965-08-01,false,4,dust_jacket,,classic|saga,,false,US,,,
 
 # series.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,series_type,seasons,actors
-SER-0001,The Walking Dead,The Walking Dead: Primera temporada,"A sheriff's deputy wakes from a coma into a world overrun by the dead.",horror|drama,Frank Darabont,DVD,2010,false,,,,zombies|post-apocalyptic,,false,series,1,Andrew Lincoln|Jon Bernthal|Sarah Wayne Callies
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,series_type,seasons,actors
+SER-0001,The Walking Dead,The Walking Dead: Primera temporada,"A sheriff's deputy wakes from a coma into a world overrun by the dead.",horror|drama,Frank Darabont,DVD,2010,false,,,,zombies|post-apocalyptic,,false,US,series,1,Andrew Lincoln|Jon Bernthal|Sarah Wayne Callies
 ```
 
 ## Review queue

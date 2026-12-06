@@ -1,6 +1,6 @@
 # ADR-0017: `countries` column for every media type
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-06
 
 ## Context
