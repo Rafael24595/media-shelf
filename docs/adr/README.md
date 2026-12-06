@@ -24,6 +24,7 @@ in an ADR before it is applied.
 | [0014](0014-go-assert-in-go-tests.md) | go-assert in the tests of the Go programs | Accepted | 2026-11-18 |
 | [0015](0015-data-repository-template.md) | Template repository for the data | Accepted | 2026-12-02 |
 | [0016](0016-abandoning-stalled-requests.md) | Abandoning stalled review requests | Accepted | 2026-12-02 |
+| [0017](0017-countries-column.md) | `countries` column for every media type | Proposed | 2026-12-06 |
 
 ## Process
 
