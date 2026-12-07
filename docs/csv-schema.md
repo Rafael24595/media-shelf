@@ -7,7 +7,7 @@ machine-readable twin is [`schema/schema.json`](../schema/schema.json), which ev
 [`docs/adr/`](adr/README.md) and are only changed together, through an accepted ADR (see
 [ADR process](adr/README.md#process)).
 
-Current version: **ADR-0018** (2026-12-07)
+Current version: **ADR-0019** (2026-12-07)
 
 ## Files
 
@@ -23,6 +23,7 @@ header.
 | `technical_books.csv` | Technical books (ADR-0018) | `TEC-` | `isbn`, `publisher`, `pages` |
 | `series.csv` | TV series and miniseries | `SER-` | `series_type`, `seasons`, `actors` |
 | `review_queue.csv` | Items pending manual review (not media rows) | `REV-` | see [Review queue](#review-queue) |
+| `wishlist.csv` | Titles the owner wants (not media rows, ADR-0019) | `WSH-` | see [Wishlist](#wishlist) |
 | `shelf.json` | Manifest: the schema version the data conforms to | — | see [Manifest](#manifest) |
 
 Photos are not part of the data. They live in the repository's git-ignored `.source/` folder
@@ -318,6 +319,45 @@ id,status,reason,media_type,description,question,candidates,photo,location,relat
 | `needs_check` | A row's data is inferred and must be confirmed on the physical item. |
 | `schema_gap` | Does not fit the schema; needs an ADR. |
 | `needs_photo` | Not visible enough; needs a new photo. |
+
+## Wishlist
+
+`wishlist.csv` lists the titles the owner wants (ADR-0019). It is not a media file: wishes are
+not counted as items and none of the rules about owned copies applies to them. Entries are
+never deleted; they are closed as `acquired` or `discarded`.
+
+```csv
+id,status,priority,media_type,original_title,creator,release_date,formats,platform,edition,links,notes,created,closed,acquired_id
+```
+
+| # | Field | Type | Required | Rules |
+|---|---|---|---|---|
+| 1 | `id` | text | Yes | `WSH-NNNN`, sequential, never reused. |
+| 2 | `status` | enum | Yes | `wanted`, `acquired` (bought; see `acquired_id`), `discarded` (no longer wanted). |
+| 3 | `priority` | enum | Yes | `high`, `normal`, `low`. |
+| 4 | `media_type` | enum | Yes | `movie`, `video_game`, `book`, `technical_book`, `series`. |
+| 5 | `original_title` | text | Yes | The title of the work, by the rules of the data files (original language, romanized) as far as it is known. |
+| 6 | `creator` | list | No | As in the data files for that media type. |
+| 7 | `release_date` | date | No | Of the original release: `YYYY-MM-DD` or `YYYY`. |
+| 8 | `formats` | list | No | Formats that would do, from that media type's formats; several means any of them, empty means any. |
+| 9 | `platform` | list | No | Video games only, from the platforms vocabulary; empty for other media types. Several means any of them. |
+| 10 | `edition` | text | No | A particular edition, free text (`Steelbook 4K`). Not `edition_title`, which is read from a copy. |
+| 11 | `links` | list | No | Absolute `http://` or `https://` URLs, `\|`-separated; a URL containing `\|` is written with it encoded (`%7C`). |
+| 12 | `notes` | text | No | Free text. |
+| 13 | `created` | date | Yes | When the wish was noted, `YYYY-MM-DD`. |
+| 14 | `closed` | date | No | `YYYY-MM-DD`; required when `status` is not `wanted`, empty when it is. |
+| 15 | `acquired_id` | text | No | Id of the item bought (`MOV-0731`); it must exist in the data file of `media_type`. Required when `status` is `acquired`, empty otherwise. |
+
+- **One row per work**: editions that would all do go in one row (`formats`, `platform`,
+  `edition`); editions wanted separately are separate rows.
+- **Duplicates are warnings**: a `wanted` wish whose `media_type` and `original_title`
+  (ignoring case) match an owned item, or another `wanted` wish. Wanting a second edition of
+  something owned is legitimate.
+- **No prices and no purchase data** (ADR-0019).
+
+```csv
+WSH-0001,wanted,high,movie,Dune: Part Two,Denis Villeneuve,2024,4K UHD,,Steelbook,https://www.example.com/dune-part-two-4k,,2026-12-07,,
+```
 
 ## Manifest
 

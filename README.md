@@ -10,7 +10,7 @@ like, why, and how items get into them. The data and the tooling live next to it
 | Repository | What it holds |
 |---|---|
 | **media-shelf** (this one) | The data definition, its decisions (ADRs), the agents and the reviewer adapter |
-| media-shelf-data | The data: one CSV file per media type, the review queue and the manifest. Each owner keeps their own, created from [media-shelf-data-template](https://github.com/Rafael24595/media-shelf-data-template) (ADR-0015) |
+| media-shelf-data | The data: one CSV file per media type, the review queue, the wishlist and the manifest. Each owner keeps their own, created from [media-shelf-data-template](https://github.com/Rafael24595/media-shelf-data-template) (ADR-0015) |
 | [media-shelf-ui](https://github.com/Rafael24595/media-shelf-ui) | A local web interface to browse and edit the data, and the reference validator |
 
 The three repositories are usually checked out in one common folder, but no tool assumes it:

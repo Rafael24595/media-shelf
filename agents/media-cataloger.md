@@ -58,6 +58,9 @@ auditor's job.
 7. If an item does not fit the schema (unknown format, missing piece, media type or a box set
    whose contents are not visible), keep it out of the rows and add a review queue entry
    (`schema_gap` or `box_set_contents`). New rows always have `reviewed=false`.
+8. Look each item up in `wishlist.csv` too: if it matches a `wanted` wish (same media type and
+   title), name the wish under *Flags*, so that it is closed as `acquired` with the new id.
+   Never turn a wish into a row: wishes are not owned items.
 
 ## Output (exactly this structure, in English)
 

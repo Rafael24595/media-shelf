@@ -1,6 +1,6 @@
 # ADR-0019: Wishlist
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-07
 
 ## Context
@@ -83,5 +83,10 @@ id,status,priority,media_type,original_title,creator,release_date,formats,platfo
 
 In `media-shelf-data`, with `shelf.json` at `ADR-0018`: create `data/wishlist.csv` with the
 header above and no rows, and set `schema_version` to `ADR-0019`. No existing row changes.
-The same in `media-shelf-data-template`. A program in
-`scripts/migrations/adr_0019_wishlist/` does it, with the same checks as the ADR-0018 one.
+The same in `media-shelf-data-template`. The program in
+`scripts/migrations/adr_0019_wishlist/` does it, and refuses a folder at another version or
+one that already has `wishlist.csv`:
+
+```text
+cd scripts/migrations/adr_0019_wishlist && go run . <media-shelf-data>/data
+```
