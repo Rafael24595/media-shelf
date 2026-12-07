@@ -16,6 +16,7 @@ jobs:
           - scripts/migrations/adr_0013_actors
           - scripts/migrations/adr_0017_countries
           - scripts/migrations/adr_0018_technical_books
+          - scripts/migrations/adr_0019_wishlist
     uses: Rafael24595/github-workflows/.github/workflows/go-ci.yml@main
     with:
       working-directory: ${{ matrix.module }}
