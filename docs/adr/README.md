@@ -27,6 +27,7 @@ in an ADR before it is applied.
 | [0017](0017-countries-column.md) | `countries` column for every media type | Accepted | 2026-12-06 |
 | [0018](0018-technical-books.md) | Technical books as their own media type | Accepted | 2026-12-07 |
 | [0019](0019-wishlist.md) | Wishlist | Accepted | 2026-12-07 |
+| [0020](0020-wish-requests.md) | Wish requests | Accepted | 2026-12-07 |
 
 ## Process
 

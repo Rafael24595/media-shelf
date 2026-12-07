@@ -1,7 +1,8 @@
 # Review requests and proposals
 
-Contract `media-shelf-request/1` (ADR-0011). It lets any reviewer — an assistant, a person,
-a script — be asked to catalog or review photos, and return its work as a **proposal** that
+Contract `media-shelf-request/1` (ADR-0011, extended by ADR-0020). It lets any reviewer — an
+assistant, a person, a script — be asked to catalog or review photos or to note a wish, and
+return its work as a **proposal** that
 the owner approves before anything changes in the data. Nothing in it is specific to one
 reviewer.
 
@@ -50,13 +51,13 @@ validates every operation (media-shelf-ui).
 |---|---|---|---|
 | `contract` | text | creator | Always `media-shelf-request/1`. |
 | `id` | text | creator | `REQ-YYYYMMDD-HHMMSS`, with `-2`, `-3`… if taken; equals the file name. |
-| `kind` | `catalog` \| `review` \| `other` | creator | Catalog new photos; work review-queue entries; anything else (explained in `note`). |
+| `kind` | `catalog` \| `review` \| `wish` \| `other` | creator | Catalog new photos; work review-queue entries; note or complete wishes (ADR-0020, see [Wishes](#wishes)); anything else (explained in `note`). |
 | `status` | see above | — | |
 | `created` | RFC 3339 time | creator | |
 | `created_by` | text | creator | Free label (e.g. `media-shelf-ui`, the reviewer's name). |
 | `schema_version` | text | creator | `schema_version` of the data when the request was made. |
-| `photos` | list of names | creator | Photo file names under `.source/` (as in the review queue). |
-| `entries` | list of ids | creator | Review-queue entries concerned (`review`). |
+| `photos` | list of names | creator | Photo file names under `.source/` (as in the review queue); for `wish`, pictures in `.source/wishlist/`. |
+| `entries` | list of ids | creator | Review-queue entries concerned (`review`), or wishes to complete (`wish`). |
 | `note` | text | creator | Instructions from the owner. |
 | `claimed_by`, `claimed_at` | text, time | reviewer | |
 | `heartbeat_at` | time | reviewer | Last beat of a reviewer that beats, at least once a minute while `in_progress` (ADR-0016). |
@@ -100,6 +101,8 @@ Tools must keep fields they do not know when they rewrite a request.
 | `update_row` | `media`, `id`, `changes` | Changes fields of a row. |
 | `add_entry` | `fields` | New review-queue entry (open; id assigned when applied). `ref` allowed. |
 | `update_entry` | `id`, `changes` | Changes fields of an entry, including closing it (`status`, `resolution`). |
+| `add_wish` | `fields` | New wish (ADR-0020); the id and `created` are assigned when applied, and `status` and `priority` default to `wanted` and `normal`. `ref` allowed. |
+| `update_wish` | `id`, `changes` | Changes fields of a wish, including closing it (`status`, `acquired_id`; `closed` is filled in when applied). |
 
 - **Values** are the CSV texts (lists with `|`, booleans `true`/`false`), and must follow the
   schema of `schema_version`.
@@ -116,6 +119,32 @@ Tools must keep fields they do not know when they rewrite a request.
   `.source/`) in which the row's item can be seen. Once the operation is applied, the
   interface adds them to the item's images, if an images folder is configured
   (media-shelf-ui ADR-0015). A shelf photo can be listed in every row it shows.
+
+## Wishes
+
+A `wish` request asks a reviewer to note what the owner wants (ADR-0020). Its `note` says
+what, in any words, with the links the owner has; `photos` are optional pictures of it (a
+shop's page, a photo taken in a shop) in `.source/wishlist/`; `entries` may name existing
+wishes to complete or correct. The answer is `add_wish` or `update_wish` operations, with the
+values of `docs/csv-schema.md` (*Wishlist*):
+
+```json
+{ "op": "add_wish",
+  "fields": { "media_type": "movie", "original_title": "Dune: Part Two", "creator": "Denis Villeneuve",
+              "release_date": "2024", "formats": "4K UHD", "edition": "Steelbook",
+              "links": "https://www.example.com/dune-part-two-4k" },
+  "why": "The owner's note and the shop page in the picture.", "evidence": ["IMG_0412.jpg, title and cover"] }
+```
+
+- Links are only the ones the owner gave or the shop page a picture shows; prices are never
+  written, even when a picture shows one.
+- An owned title gets no wish (say so in the `summary`) unless the note asks for another
+  edition; a title already wanted gets an `update_wish` of that wish instead of a second one.
+- Any kind of request may close a wish: in a `catalog` request, a row that matches a `wanted`
+  wish comes with an `update_wish` setting `status` from `wanted` to `acquired` and
+  `acquired_id` from empty to the `${ref}` of its `add_row`.
+
+The pictures move to `.source/wishlist/processed/` once the request is applied or rejected.
 
 ## Notifying reviewers
 

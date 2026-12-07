@@ -87,6 +87,9 @@ it: locations are configuration.
       `photo`; move the photo to `.source/review/processed/` when all its entries are closed
       (media-shelf-ui does both when entries are edited or closed from its queue screen, if
       its `photos_dir` is configured).
+    - `.source/wishlist/`: pictures of wanted titles, sent with wish requests (ADR-0020). Never
+      catalog them: they show what the owner wants, not what they have. They move to
+      `.source/wishlist/processed/` once their request is applied or rejected.
     - `photo` holds file names, not paths; names are unique across `.source/`.
 16. **Propose, do not write** (ADR-0011). Cataloging and review results go to the owner as a
     proposal: a request file in `media-shelf-data/.source/requests/` following
