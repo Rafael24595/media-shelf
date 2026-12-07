@@ -26,6 +26,7 @@ in an ADR before it is applied.
 | [0016](0016-abandoning-stalled-requests.md) | Abandoning stalled review requests | Accepted | 2026-12-02 |
 | [0017](0017-countries-column.md) | `countries` column for every media type | Accepted | 2026-12-06 |
 | [0018](0018-technical-books.md) | Technical books as their own media type | Accepted | 2026-12-07 |
+| [0019](0019-wishlist.md) | Wishlist | Proposed | 2026-12-07 |
 
 ## Process
 
