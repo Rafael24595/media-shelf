@@ -7,7 +7,7 @@ machine-readable twin is [`schema/schema.json`](../schema/schema.json), which ev
 [`docs/adr/`](adr/README.md) and are only changed together, through an accepted ADR (see
 [ADR process](adr/README.md#process)).
 
-Current version: **ADR-0017** (2026-12-06)
+Current version: **ADR-0018** (2026-12-07)
 
 ## Files
 
@@ -20,6 +20,7 @@ header.
 | `movies.csv` | Movies | `MOV-` | `actors` |
 | `video_games.csv` | Video games | `GAM-` | `platform`, `actors` |
 | `books.csv` | Books | `BOK-` | `isbn`, `publisher`, `pages` |
+| `technical_books.csv` | Technical books (ADR-0018) | `TEC-` | `isbn`, `publisher`, `pages` |
 | `series.csv` | TV series and miniseries | `SER-` | `series_type`, `seasons`, `actors` |
 | `review_queue.csv` | Items pending manual review (not media rows) | `REV-` | see [Review queue](#review-queue) |
 | `shelf.json` | Manifest: the schema version the data conforms to | — | see [Manifest](#manifest) |
@@ -53,6 +54,9 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 # books.csv
 id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,isbn,publisher,pages
 
+# technical_books.csv
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,isbn,publisher,pages
+
 # series.csv
 id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,series_type,seasons,actors
 ```
@@ -66,7 +70,7 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 | 3 | `edition_title` | text | Yes | Title as printed on the owned copy, with standard capitalization (as in the Spanish distributor/FilmAffinity listing, not ALL CAPS). Equal to `original_title` when they match. For an item inside a box set whose own title is not visible, the box-set title. |
 | 4 | `synopsis` | text | No | 1–2 sentences, in English, written in our own words (never copied). |
 | 5 | `genre` | list | No | English, lowercase, hyphens instead of spaces, e.g. `sci-fi\|martial-arts`. Canonical forms only (see [Tags and genres](#tags-and-genres)). |
-| 6 | `creator` | list | No | Movies: director. Video games: developer studio. Books: author. Series: creator/showrunner. |
+| 6 | `creator` | list | No | Movies: director. Video games: developer studio. Books and technical books: author. Series: creator/showrunner. |
 | 7 | `formats` | list | Yes | Owned formats, from the file's [formats vocabulary](#formats-vocabulary). |
 | 8 | `release_date` | date | No | Original first release: `YYYY-MM-DD`, or `YYYY` if only the year is known. |
 | 9 | `consumed` | boolean | Yes | `true` = watched/played/read; `false` = pending (default when unknown). |
@@ -76,7 +80,7 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 | 13 | `tags` | list | No | Free tags, English, lowercase, hyphens instead of spaces, e.g. `cyberpunk\|oscar-winner`. Canonical forms only; never repeat a genre of the same row (see [Tags and genres](#tags-and-genres)). |
 | 14 | `notes` | text | No | Free notes, in English. |
 | 15 | `reviewed` | boolean | Yes | `true` = the owner confirmed the row's identification and data against the owned copy; `false` = not confirmed (default for new rows). Only the owner sets `true`. A change to `original_title`, `edition_title`, `creator`, `release_date` or `formats` not dictated by the owner resets it to `false`. |
-| 16 | `countries` | list | No | Where the title comes from, as [country codes](#countries-vocabulary), the main one first, no repeats (ADR-0017). Movies and series: the production countries, as in the credits or the title's Wikipedia article. Video games: the country of the developer studio (`creator`), not of the publisher. Books: the author's country (with several authors, theirs in the order of `creator`). "Hollywood" is not a country: American films are `US`. Empty = unknown. Not an identifying field: changing it does not reset `reviewed`. |
+| 16 | `countries` | list | No | Where the title comes from, as [country codes](#countries-vocabulary), the main one first, no repeats (ADR-0017). Movies and series: the production countries, as in the credits or the title's Wikipedia article. Video games: the country of the developer studio (`creator`), not of the publisher. Books and technical books: the author's country (with several authors, theirs in the order of `creator`). "Hollywood" is not a country: American films are `US`. Empty = unknown. Not an identifying field: changing it does not reset `reviewed`. |
 
 ## Type-specific columns
 
@@ -94,13 +98,21 @@ It is the last column of each of these files, after their other type-specific co
 |---|---|---|---|
 | `platform` | list | Yes | Values from the [platform vocabulary](#platform-vocabulary). The same game on several platforms is one row. |
 
-### `books.csv`
+### `books.csv` and `technical_books.csv`
 
 | Field | Type | Required | Rules |
 |---|---|---|---|
 | `isbn` | text | No | ISBN-10 or ISBN-13 of the owned edition, digits only (final `X` allowed in ISBN-10). |
 | `publisher` | text | No | Publisher of the owned edition. |
 | `pages` | integer | No | Page count of the owned edition, positive. |
+
+**Which file a book goes in** (ADR-0018): `technical_books.csv` holds books written to learn or
+practise a technical or professional discipline: computing and software, engineering,
+mathematics and the sciences as taught, architecture, design, and the like (manuals,
+textbooks, references, professional books). Popular science, essays, history, biography, art
+books and fiction go in `books.csv`. When in doubt, `books.csv`. The subjects of a technical
+book go in `genre` (`software-architecture|design-patterns`, `java|concurrency`). Both files
+follow the same rules; moving a title from one to the other gives it a new id.
 
 ### `series.csv`
 
@@ -123,7 +135,7 @@ as printed on the owned copy.
 |---|---|
 | `movies.csv`, `series.csv` | `DVD`, `Blu-ray`, `4K UHD`, `VHS`, `Digital` |
 | `video_games.csv` | `Physical`, `Digital` |
-| `books.csv` | `Paperback`, `Hardcover`, `eBook`, `Audiobook` |
+| `books.csv`, `technical_books.csv` | `Paperback`, `Hardcover`, `eBook`, `Audiobook` |
 
 Digital-only formats: `Digital`, `eBook`, `Audiobook`.
 
@@ -163,8 +175,8 @@ made (a Soviet film shot by Mosfilm is `RU`). Interfaces show the codes by their
 | `slipcover` | Cardboard slipcover | movies, series, video games |
 | `inserts` | Leaflets, maps, posters, stickers | movies, series, video games |
 | `code` | Download/DLC code (missing or redeemed) | video games |
-| `dust_jacket` | Dust jacket | books |
-| `pages` | Loose or torn pages | books |
+| `dust_jacket` | Dust jacket | books, technical books |
+| `pages` | Loose or torn pages | books, technical books |
 | `other` | Anything else (must be detailed in `notes`) | all |
 
 ## Original titles
@@ -261,6 +273,10 @@ GAM-0001,Zelda no Densetsu: Toki no Ocarina,The Legend of Zelda: Ocarina of Time
 id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,isbn,publisher,pages
 BOK-0001,Dune,Dune,"Paul Atreides and his family take control of the desert planet Arrakis.",sci-fi,Frank Herbert,Hardcover,1965-08-01,false,4,dust_jacket,,classic|saga,,false,US,,,
 
+# technical_books.csv
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,isbn,publisher,pages
+TEC-0001,Clean Code: A Handbook of Agile Software Craftsmanship,Clean Code,"Principles and practices for writing readable, maintainable code.",software-craftsmanship|refactoring,Robert C. Martin,Paperback,2008,false,4,,,,,false,US,9780132350884,Prentice Hall,
+
 # series.csv
 id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,series_type,seasons,actors
 SER-0001,The Walking Dead,The Walking Dead: Primera temporada,"A sheriff's deputy wakes from a coma into a world overrun by the dead.",horror|drama,Frank Darabont,DVD,2010,false,,,,zombies|post-apocalyptic,,false,US,series,1,Andrew Lincoln|Jon Bernthal|Sarah Wayne Callies
@@ -282,7 +298,7 @@ id,status,reason,media_type,description,question,candidates,photo,location,relat
 | 1 | `id` | text | Yes | `REV-NNNN`, sequential, never reused. |
 | 2 | `status` | enum | Yes | `open`, `resolved`, `discarded`. |
 | 3 | `reason` | enum | Yes | `unidentified`, `ambiguous`, `box_set_contents`, `needs_check`, `schema_gap`, `needs_photo` (see below). |
-| 4 | `media_type` | enum | No | `movie`, `video_game`, `book`, `series`; empty if unknown. |
+| 4 | `media_type` | enum | No | `movie`, `video_game`, `book`, `technical_book`, `series`; empty if unknown. |
 | 5 | `description` | text | Yes | What is visible or known (spine text, label, distributor…). |
 | 6 | `question` | text | Yes | What the owner must check or decide. |
 | 7 | `candidates` | list | No | Possible identifications, `\|`-separated. |

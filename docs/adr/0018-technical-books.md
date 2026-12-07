@@ -1,6 +1,6 @@
 # ADR-0018: Technical books as their own media type
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-07
 
 ## Context
@@ -68,4 +68,10 @@ the header below and no rows, and set `schema_version` to `ADR-0018`. No existin
 id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,isbn,publisher,pages
 ```
 
-The same in `media-shelf-data-template`.
+The same in `media-shelf-data-template`. The program in
+`scripts/migrations/adr_0018_technical_books/` does it, and refuses a folder at another
+version, one whose `books.csv` header differs or one that already has `technical_books.csv`:
+
+```text
+cd scripts/migrations/adr_0018_technical_books && go run . <media-shelf-data>/data
+```

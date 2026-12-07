@@ -18,7 +18,8 @@ paths they came from.
 ## Before starting
 
 Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in the batch
-(`movies.csv`, `video_games.csv`, `books.csv`, `series.csv` in `media-shelf-data/data/`).
+(`movies.csv`, `video_games.csv`, `books.csv`, `technical_books.csv`, `series.csv` in
+`media-shelf-data/data/`).
 
 ## Checks for each row
 

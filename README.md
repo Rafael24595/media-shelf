@@ -1,7 +1,7 @@
 # media-shelf
 
 📚 Schema, decisions and AI agents to catalog a personal collection of movies, video games,
-books and TV series.
+books, technical books and TV series.
 
 media-shelf keeps an inventory of every physical (and digital) item the owner has, in plain
 CSV files. This repository holds the **specification and the process**: what the files look

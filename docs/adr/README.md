@@ -25,7 +25,7 @@ in an ADR before it is applied.
 | [0015](0015-data-repository-template.md) | Template repository for the data | Accepted | 2026-12-02 |
 | [0016](0016-abandoning-stalled-requests.md) | Abandoning stalled review requests | Accepted | 2026-12-02 |
 | [0017](0017-countries-column.md) | `countries` column for every media type | Accepted | 2026-12-06 |
-| [0018](0018-technical-books.md) | Technical books as their own media type | Proposed | 2026-12-07 |
+| [0018](0018-technical-books.md) | Technical books as their own media type | Accepted | 2026-12-07 |
 
 ## Process
 

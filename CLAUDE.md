@@ -1,7 +1,7 @@
 # media-shelf
 
-Personal inventory of the multimedia items the owner has: movies, video games, books and
-TV series. This repository holds the **specification and the process**: the data definition,
+Personal inventory of the multimedia items the owner has: movies, video games, books,
+technical books and TV series. This repository holds the **specification and the process**: the data definition,
 its decisions (ADRs), the rules below and the agents. The data itself lives in a separate
 repository, **`media-shelf-data`** (ADR-0008), described by its own README; the tooling in
 **`media-shelf-ui`**. [`README.md`](README.md) is the overview for people (what each
@@ -21,7 +21,7 @@ it: locations are configuration.
 | `tools/reviewers/` | Optional reviewer adapters a media-shelf-ui notifier can run (e.g. `claude-review/`: a Go program, ADR-0012, that answers a request with a proposal using Claude Code read-only). |
 | `README.md` | Overview for people: the three repositories, the definition, the agents, building claude-review. |
 | `agents/` | Source of the project agents (`media-cataloger`, `media-auditor`, `media-reviewer`). |
-| `scripts/migrations/` | Data migrations, one Go program per schema change (`adr_0013_actors/`, ADR-0013; `adr_0017_countries/`, ADR-0017); run once, kept as history. The earlier Python ones (ADR-0003 to ADR-0005) and the retired Python validator (ADR-0006) were removed. |
+| `scripts/migrations/` | Data migrations, one Go program per schema change (`adr_0013_actors/`, ADR-0013; `adr_0017_countries/`, ADR-0017; `adr_0018_technical_books/`, ADR-0018); run once, kept as history. The earlier Python ones (ADR-0003 to ADR-0005) and the retired Python validator (ADR-0006) were removed. |
 
 ## Rules
 

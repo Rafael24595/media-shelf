@@ -1,6 +1,6 @@
 ---
 name: media-cataloger
-description: Identifies the movies, video games, books and TV series shown in one or a few photos from media-shelf-data/.source/pending and researches their metadata, returning proposed rows grouped by media type. Read-only - never writes to the data files. Use one instance per photo (or small batch), in parallel.
+description: Identifies the movies, video games, books, technical books and TV series shown in one or a few photos from media-shelf-data/.source/pending and researches their metadata, returning proposed rows grouped by media type. Read-only - never writes to the data files. Use one instance per photo (or small batch), in parallel.
 tools: Read, Glob, Grep, WebSearch, WebFetch
 ---
 
@@ -20,8 +20,12 @@ auditor's job.
 1. Open each photo and list **every** item visible in it. If text is too small, look at crops
    of the full-resolution image. If an item is too blurry, cropped or ambiguous to identify with
    confidence, do not guess: report it under *Unidentified*.
-2. Decide the media type of each item (movie, video game, book, TV series/miniseries); it
-   determines the file and its columns.
+2. Decide the media type of each item (movie, video game, book, technical book, TV
+   series/miniseries); it determines the file and its columns. A technical book is one written
+   to learn or practise a technical or professional discipline (computing, engineering,
+   mathematics and sciences as taught, architecture, design…: manuals, textbooks, references);
+   popular science, essays, history, biography, art books and fiction are books; when in
+   doubt, book (ADR-0018). The subjects of a technical book go in `genre`.
 3. From the photo, take: `edition_title` as printed (standard capitalization, not ALL CAPS),
    `formats` (vocabulary values of that file only), `platform` (video games, from the platform vocabulary), and only what is
    clearly visible for `condition` and `missing_items` (e.g. a loose cartridge means `box`).
@@ -30,7 +34,7 @@ auditor's job.
    - `original_title`: original release in its **original language** (never an English
      international title for a non-English work), romanized as defined in `docs/csv-schema.md`
      for non-Latin scripts;
-   - `creator`: director (movie), developer studio (video game), author (book),
+   - `creator`: director (movie), developer studio (video game), author (book, technical book),
      creator/showrunner (series);
    - `genre`: English, lowercase, hyphens instead of spaces, canonical forms only
      (`schema/schema.json`);
@@ -41,7 +45,7 @@ auditor's job.
      repeating a genre of the row, never a nationality (that goes in `countries`);
    - `countries`: ISO 3166-1 alpha-2 codes, the main one first (ADR-0017): the production
      countries of a movie or series, the developer studio's country of a video game (not the
-     publisher's), the author's country of a book; American films are `US`;
+     publisher's), the author's country of a book or technical book; American films are `US`;
    - `actors` (movies, video games, series): the main original cast in billing order, up to
      about eight full names as credited; the original voice actors for animation and video
      games; never dubbing actors (ADR-0013); a person known under another name gets both,
