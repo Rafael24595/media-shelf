@@ -7,7 +7,7 @@ machine-readable twin is [`schema/schema.json`](../schema/schema.json), which ev
 [`docs/adr/`](adr/README.md) and are only changed together, through an accepted ADR (see
 [ADR process](adr/README.md#process)).
 
-Current version: **ADR-0019** (2026-12-07)
+Current version: **ADR-0021** (2026-12-09)
 
 ## Files
 
@@ -135,10 +135,14 @@ as printed on the owned copy.
 | File | Allowed values |
 |---|---|
 | `movies.csv`, `series.csv` | `DVD`, `Blu-ray`, `4K UHD`, `VHS`, `Digital` |
-| `video_games.csv` | `Physical`, `Digital` |
+| `video_games.csv` | `Physical`, `Code in box`, `Digital` |
 | `books.csv`, `technical_books.csv` | `Paperback`, `Hardcover`, `eBook`, `Audiobook` |
 
 Digital-only formats: `Digital`, `eBook`, `Audiobook`.
+
+`Code in box` is a retail box holding a download code instead of the game (ADR-0021): its
+box has a condition and can miss pieces like any physical edition; whether the code was
+redeemed goes in `notes`.
 
 ### Platform vocabulary
 
