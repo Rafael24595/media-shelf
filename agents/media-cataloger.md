@@ -29,6 +29,9 @@ auditor's job.
 3. From the photo, take: `edition_title` as printed (standard capitalization, not ALL CAPS),
    `formats` (vocabulary values of that file only), `platform` (video games, from the platform vocabulary), and only what is
    clearly visible for `condition` and `missing_items` (e.g. a loose cartridge means `box`).
+   When the formats are separate copies in different states, prefix each value with its copy
+   (`DVD:3|Blu-ray+4K UHD:5`, see Copies in `docs/csv-schema.md`, ADR-0022); otherwise leave
+   them unprefixed.
 4. Research on reliable sources (Wikipedia, IMDb, FilmAffinity, MobyGames, publisher or studio
    pages) and cite them:
    - `original_title`: original release in its **original language** (never an English

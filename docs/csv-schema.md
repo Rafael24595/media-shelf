@@ -7,7 +7,7 @@ machine-readable twin is [`schema/schema.json`](../schema/schema.json), which ev
 [`docs/adr/`](adr/README.md) and are only changed together, through an accepted ADR (see
 [ADR process](adr/README.md#process)).
 
-Current version: **ADR-0021** (2026-12-09)
+Current version: **ADR-0022** (2026-12-10)
 
 ## Files
 
@@ -41,7 +41,7 @@ previous commit (ADR-0009).
 | Quoting | Fields containing commas, double quotes or line breaks are wrapped in double quotes; inner double quotes are doubled (`""`). |
 | Multi-value separator | `\|` (pipe), no surrounding spaces, no empty items. |
 | Header | Mandatory, exactly as defined below, in this order. |
-| One row per title | The same title owned in several editions/formats is a single row with several `formats`. `condition` describes the worst copy; `missing_items` lists what is missing from any copy (detail in `notes`). |
+| One row per title | The same title owned in several editions/formats is a single row with several `formats`. Without prefixes, `condition` and `missing_items` describe the edition as a whole (for separate copies, the worst copy and what is missing from any of them); with [copies](#copies), each value carries its copy (ADR-0022). |
 
 ## Headers
 
@@ -75,8 +75,8 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 | 7 | `formats` | list | Yes | Owned formats, from the file's [formats vocabulary](#formats-vocabulary). |
 | 8 | `release_date` | date | No | Original first release: `YYYY-MM-DD`, or `YYYY` if only the year is known. |
 | 9 | `consumed` | boolean | Yes | `true` = watched/played/read; `false` = pending (default when unknown). |
-| 10 | `condition` | integer 1–5 | No | Physical wear (see [scale](#condition-scale)). Empty for digital-only items. |
-| 11 | `missing_items` | list | No | Missing pieces from the [vocabulary](#missing_items-vocabulary). Empty = complete. |
+| 10 | `condition` | integer 1–5 | No | Physical wear (see [scale](#condition-scale)). Empty for digital-only items. Per copy with a prefix, see [Copies](#copies). |
+| 11 | `missing_items` | list | No | Missing pieces from the [vocabulary](#missing_items-vocabulary). Empty = complete. Per copy with a prefix, see [Copies](#copies). |
 | 12 | `rating` | integer 1–10 | No | Personal rating. Only when `consumed` is `true`. |
 | 13 | `tags` | list | No | Free tags, English, lowercase, hyphens instead of spaces, e.g. `cyberpunk\|oscar-winner`. Canonical forms only; never repeat a genre of the same row (see [Tags and genres](#tags-and-genres)). |
 | 14 | `notes` | text | No | Free notes, in English. |
@@ -183,6 +183,30 @@ made (a Soviet film shot by Mosfilm is `RU`). Interfaces show the codes by their
 | `dust_jacket` | Dust jacket | books, technical books |
 | `pages` | Loose or torn pages | books, technical books |
 | `other` | Anything else (must be detailed in `notes`) | all |
+
+### Copies
+
+A copy is a group of the row's formats owned together: one box (`Blu-ray+4K UHD`) or a single
+format (`DVD`) (ADR-0022). When a row's formats are separate copies, every value of
+`condition` and `missing_items` is prefixed with its copy, `<formats>:<value>`, the formats
+joined by `+`:
+
+```
+formats:       DVD|Blu-ray|4K UHD
+condition:     DVD:3|Blu-ray+4K UHD:5
+missing_items: Blu-ray+4K UHD:slipcover
+```
+
+- Without prefixes the values apply to the edition as a whole: one format, a pack holding
+  every format, or (for older rows) the worst copy.
+- A row's values are all prefixed or all unprefixed.
+- A prefix names formats of the row only, each once; copies do not overlap. A format named by
+  no prefix is a copy of its own with nothing recorded (a digital copy, typically).
+- A copy has at most one `condition`; a condition on a copy made only of digital formats is
+  a warning.
+- Copies are written in the order of the formats vocabulary, by their first format, and the
+  formats inside a copy in that order too.
+- Format names never contain `:`, `+` or `|`.
 
 ## Original titles
 

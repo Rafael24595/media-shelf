@@ -25,10 +25,11 @@ Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in t
 
 1. **Schema:** right file for its media type and exact header; required fields present; values
    inside the file's vocabularies and scales; `release_date` format; `rating` only when
-   `consumed` is `true`; `other` in `missing_items` explained in `notes`; lists separated by `|`
-   with no spaces; English, lowercase, hyphenated, canonical `genre` and `tags`
-   (`schema/schema.json`); `platform` and `countries` from their vocabularies, with no
-   nationality left in `tags`; `reviewed=false`.
+   `consumed` is `true`; `other` in `missing_items` explained in `notes`; copy prefixes in
+   `condition` and `missing_items` naming formats of the row, all values prefixed or none
+   (ADR-0022); lists separated by `|` with no spaces; English, lowercase, hyphenated,
+   canonical `genre` and `tags` (`schema/schema.json`); `platform` and `countries` from their
+   vocabularies, with no nationality left in `tags`; `reviewed=false`.
 2. **Facts:** check `original_title`, `creator`, `release_date`, `actors` (original cast,
    no dubbing actors, ADR-0013) and `countries` (ADR-0017) against at least one reliable
    source of your own (not only the cataloger's). Common mistakes to look for: the owned
