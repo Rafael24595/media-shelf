@@ -106,6 +106,8 @@ Tools must keep fields they do not know when they rewrite a request.
 
 - **Values** are the CSV texts (lists with `|`, booleans `true`/`false`), and must follow the
   schema of `schema_version`.
+- **`reviewed`** is the owner's: every row an `add_row` or `update_row` adds or changes is
+  left `reviewed=false` when applied, whatever the operation says (ADR-0023).
 - **`changes`** gives, per field, the value the reviewer saw (`from`) and the new one (`to`).
   When applying, an operation whose `from` values no longer match the data is a *conflict*
   and is not applied.

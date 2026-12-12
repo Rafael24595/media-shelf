@@ -58,8 +58,9 @@ it: locations are configuration.
    `missing_items` are only filled from what the owner says or what is clearly visible in a
    photo. `consumed` defaults to `false` when unknown.
 10. **`reviewed` belongs to the owner.** New rows always get `reviewed=false`. Only the owner
-    sets `true`. Changing `original_title`, `edition_title`, `creator`, `release_date` or
-    `formats` without the owner dictating it resets the row to `false`.
+    sets `true`: in media-shelf-ui, or telling Claude explicitly to mark given rows. Any change
+    to a row not made by the owner by hand resets it to `false`, whatever the field, also when
+    the owner asked for the change; proposals never set `true` (ADR-0023).
 11. **Nothing uncertain gets lost.** Every item that cannot be added with confidence
     (unidentified, ambiguous, box set with unknown contents, inferred data, schema gap,
     not visible enough) gets an entry in the review queue. Resolving an entry updates the

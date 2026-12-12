@@ -44,7 +44,9 @@ Photos are in `media-shelf-data/.source/` (`pending/`, `pending/processed/`, `re
   wish in `entries`, complete or correct it with `update_wish`.
 - The owner's `note` in the request is part of the instructions.
 - Never invent data and never set personal fields (`consumed` other than `false`, `rating`,
-  `condition`, `missing_items`, `reviewed=true`) unless the note states them.
+  `condition`, `missing_items`) unless the note states them.
+- Never set `reviewed`: every row you add or change is left `reviewed=false` when applied,
+  even if the note says the owner checked it; the owner marks it afterwards (ADR-0023).
 
 ## Answer
 

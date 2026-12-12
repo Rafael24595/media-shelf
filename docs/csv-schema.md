@@ -80,8 +80,8 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 | 12 | `rating` | integer 1–10 | No | Personal rating. Only when `consumed` is `true`. |
 | 13 | `tags` | list | No | Free tags, English, lowercase, hyphens instead of spaces, e.g. `cyberpunk\|oscar-winner`. Canonical forms only; never repeat a genre of the same row (see [Tags and genres](#tags-and-genres)). |
 | 14 | `notes` | text | No | Free notes, in English. |
-| 15 | `reviewed` | boolean | Yes | `true` = the owner confirmed the row's identification and data against the owned copy; `false` = not confirmed (default for new rows). Only the owner sets `true`. A change to `original_title`, `edition_title`, `creator`, `release_date` or `formats` not dictated by the owner resets it to `false`. |
-| 16 | `countries` | list | No | Where the title comes from, as [country codes](#countries-vocabulary), the main one first, no repeats (ADR-0017). Movies and series: the production countries, as in the credits or the title's Wikipedia article. Video games: the country of the developer studio (`creator`), not of the publisher. Books and technical books: the author's country (with several authors, theirs in the order of `creator`). "Hollywood" is not a country: American films are `US`. Empty = unknown. Not an identifying field: changing it does not reset `reviewed`. |
+| 15 | `reviewed` | boolean | Yes | `true` = the owner confirmed the row's identification and data against the owned copy; `false` = not confirmed (default for new rows). Only the owner sets `true` (in media-shelf-ui, or telling Claude explicitly). Any change to the row not made by the owner by hand (a proposal applied, a change by Claude) resets it to `false`, whatever the field (ADR-0023). |
+| 16 | `countries` | list | No | Where the title comes from, as [country codes](#countries-vocabulary), the main one first, no repeats (ADR-0017). Movies and series: the production countries, as in the credits or the title's Wikipedia article. Video games: the country of the developer studio (`creator`), not of the publisher. Books and technical books: the author's country (with several authors, theirs in the order of `creator`). "Hollywood" is not a country: American films are `US`. Empty = unknown. Like any field, changed by a proposal or by Claude it resets `reviewed` (ADR-0023). |
 
 ## Type-specific columns
 
@@ -89,7 +89,7 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 
 | Field | Type | Required | Rules |
 |---|---|---|---|
-| `actors` | list | No | Main original cast in billing order (up to about eight), full names as credited, romanized like `original_title` for non-Latin scripts. In animation and video games, the original voice actors. Original performances only: no dubbing actors (ADR-0013). A person known under another name is listed under both, the credited one first (`Dwayne Johnson\|The Rock`, `Elliot Page\|Ellen Page`); accents need no second form, since searches ignore them. Not an identifying field: changing it does not reset `reviewed`. |
+| `actors` | list | No | Main original cast in billing order (up to about eight), full names as credited, romanized like `original_title` for non-Latin scripts. In animation and video games, the original voice actors. Original performances only: no dubbing actors (ADR-0013). A person known under another name is listed under both, the credited one first (`Dwayne Johnson\|The Rock`, `Elliot Page\|Ellen Page`); accents need no second form, since searches ignore them. Like any field, changed by a proposal or by Claude it resets `reviewed` (ADR-0023). |
 
 It is the last column of each of these files, after their other type-specific columns.
 
