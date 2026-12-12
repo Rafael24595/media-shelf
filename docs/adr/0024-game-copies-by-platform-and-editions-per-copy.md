@@ -1,6 +1,6 @@
 # ADR-0024: Game copies by platform, and the kind of edition of each copy
 
-- **Status:** Accepted
+- **Status:** Accepted; two copies on the same platform told apart by ADR-0025
 - **Date:** 2026-12-12
 - **Amends:** ADR-0022 (copies), ADR-0001 (`formats` of video games)
 

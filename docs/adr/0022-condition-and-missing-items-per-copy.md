@@ -1,6 +1,6 @@
 # ADR-0022: Condition and missing items per copy
 
-- **Status:** Accepted; video games' copies by platform and the kind of edition of each copy added by ADR-0024
+- **Status:** Accepted; video games' copies by platform and the kind of edition of each copy added by ADR-0024; numbered copies of the same format by ADR-0025
 - **Date:** 2026-12-10
 
 ## Context

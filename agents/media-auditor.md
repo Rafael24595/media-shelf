@@ -27,8 +27,9 @@ Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in t
    inside the file's vocabularies and scales; `release_date` format; `rating` only when
    `consumed` is `true`; `other` in `missing_items` explained in `notes`; copy prefixes in
    `condition` and `missing_items` naming copies of the row (formats; platforms in video
-   games), all values prefixed or none (ADR-0022, ADR-0024); in video games, `formats`
-   unprefixed or one value per platform; `edition_types` from its vocabulary, all prefixed or none; lists separated by `|` with no spaces; English, lowercase, hyphenated,
+   games), all values prefixed or none (ADR-0022, ADR-0024); a second copy of the same values
+   numbered from 2 (`PS3#2`, ADR-0025); in video games, `formats` unprefixed or one value per
+   copy; `edition_types` from its vocabulary, all prefixed or none; lists separated by `|` with no spaces; English, lowercase, hyphenated,
    canonical `genre` and `tags` (`schema/schema.json`); `platform` and `countries` from their
    vocabularies, with no nationality left in `tags`; `reviewed=false`.
 2. **Facts:** check `original_title`, `creator`, `release_date`, `actors` (original cast,

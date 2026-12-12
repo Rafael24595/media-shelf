@@ -7,7 +7,7 @@ machine-readable twin is [`schema/schema.json`](../schema/schema.json), which ev
 [`docs/adr/`](adr/README.md) and are only changed together, through an accepted ADR (see
 [ADR process](adr/README.md#process)).
 
-Current version: **ADR-0022** (2026-12-10)
+Current version: **ADR-0025** (2026-12-12)
 
 ## Files
 
@@ -231,7 +231,28 @@ edition_types: PS3:collectors
   warning.
 - Copies are written in the order of the vocabulary of `copies_by`, by their first value, and
   the values inside a copy in that order too.
-- Format and platform names never contain `:`, `+` or `|`.
+- Format and platform names never contain `:`, `+`, `#` or `|`.
+
+**A second copy of the same values** (ADR-0025) is numbered with `#`, from 2, in the prefixes
+only: two PS3 copies are `PS3` and `PS3#2`, two DVDs `DVD` and `DVD#2`, a second box of
+`Blu-ray+4K UHD` is `Blu-ray+4K UHD#2`. The `copies_by` column lists each value once:
+
+```
+platform:      PS3|Xbox 360
+formats:       PS3:Physical|PS3#2:Physical|Xbox 360:Physical
+condition:     PS3:5|PS3#2:4|Xbox 360:4
+edition_types: PS3:collectors|PS3#2:goty
+```
+
+- A numbered copy repeats values of the row, so "copies do not overlap" does not apply to it;
+  its values must be in the `copies_by` column.
+- The numbers of a copy run from 2 without gaps over all the row's prefixes (`PS3#3` needs
+  `PS3#2`). A numbered copy comes right after the copy it repeats.
+- A numbered copy exists only while a prefix names it, so it must record something: in video
+  games `formats` is written per copy whenever there is one; elsewhere it needs a condition,
+  missing items or a kind of edition.
+- Number copies only when they must be told apart: a disc and the same game bought again in
+  that platform's account stay one copy, `PS3:Physical+Digital`.
 
 **Video games: `formats` per copy.** The platforms name the copies, and `formats` says what
 each is held in (`Physical`, `Code in box`, `Digital`):
@@ -239,8 +260,9 @@ each is held in (`Physical`, `Code in box`, `Digital`):
 - unprefixed, its values apply to every copy: `platform: PS3|Xbox 360`, `formats: Physical`;
 - prefixed, every copy has its own, a copy's formats joined by `+`:
   `platform: PS3|PS4`, `formats: PS3:Physical|PS4:Digital`. Prefixed, every copy needs one.
-- The same game twice on one platform is one copy: `PS3:Physical+Digital`, whose condition is
-  the disc's.
+- The same game twice on one platform is one copy when one of them is digital:
+  `PS3:Physical+Digital`, whose condition is the disc's; two physical copies are numbered
+  (below, ADR-0025).
 - A copy is digital-only when all its formats are digital-only.
 
 **`edition_types`** (ADR-0024) are the kinds of edition, like `missing_items`: unprefixed

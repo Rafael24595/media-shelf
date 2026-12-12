@@ -32,6 +32,8 @@ auditor's job.
    When the row has separate copies in different states, prefix each value with its copy
    (`DVD:3|Blu-ray+4K UHD:5`; in video games the copies are the platforms, `PS3:5|Xbox 360:3`;
    see Copies in `docs/csv-schema.md`, ADR-0022, ADR-0024); otherwise leave them unprefixed.
+   A second physical copy on the same platform or format whose condition, pieces or edition
+   differ is numbered in the prefixes: `PS3:5|PS3#2:4` (ADR-0025).
    The kind of edition goes in `edition_types` from its vocabulary (`collectors`, `steelbook`,
    `goty`…; empty for a standard one), per copy when they differ (`PS3:collectors`), and
    `edition_title` leaves it out (`Borderlands 2`, not *Borderlands 2: Game of the Year
