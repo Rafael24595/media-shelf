@@ -33,8 +33,12 @@ auditor's job.
    (`DVD:3|Blu-ray+4K UHD:5`; in video games the copies are the platforms, `PS3:5|Xbox 360:3`;
    see Copies in `docs/csv-schema.md`, ADR-0022, ADR-0024); otherwise leave them unprefixed.
    The kind of edition goes in `edition_types` from its vocabulary (`collectors`, `steelbook`,
-   `goty`…; empty for a standard one), per copy when they differ (`PS3:collectors`); then
-   `edition_title` is the title the copies share. In video games
+   `goty`…; empty for a standard one), per copy when they differ (`PS3:collectors`), and
+   `edition_title` leaves it out (`Borderlands 2`, not *Borderlands 2: Game of the Year
+   Edition*), so with different editions it is the title the copies share. A remaster, remake
+   or Definitive Edition is another **version**, not a kind of edition: its own row, with its
+   name in `original_title` and its own `release_date` (Versions and editions in
+   `docs/csv-schema.md`). In video games
    `formats` stays unprefixed unless the platforms differ in it (`PS3:Physical|PS4:Digital`).
 4. Research on reliable sources (Wikipedia, IMDb, FilmAffinity, MobyGames, publisher or studio
    pages) and cite them:

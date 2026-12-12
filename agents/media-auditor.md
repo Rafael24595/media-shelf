@@ -41,7 +41,9 @@ Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in t
 3. **Photo:** open the photo (crop the full-resolution original if needed) and confirm that
    `edition_title`, `formats`, platform, `condition`, `missing_items` and `edition_types` match what
    is visible.
-   `edition_title` uses standard capitalization, keeping subtitles printed on the spine.
+   `edition_title` uses standard capitalization, keeping subtitles printed on the spine but
+   not the kind of edition that `edition_types` records (GOTY, Collector's…). A remaster,
+   remake or Definitive Edition is its own version: its own row and `original_title`.
 4. **Synopsis:** accurate, 1–2 sentences, English, not copied from a source.
 5. **Duplicates:** search the data file by `original_title` and by `edition_title`
    (case- and accent-insensitive). A match means the row must be merged into the existing one

@@ -68,7 +68,7 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 |---|---|---|---|---|
 | 1 | `id` | text | Yes | `<PREFIX>-<NNNN>` (prefix of the file, four digits, zero-padded), e.g. `MOV-0001`. Sequential per file, unique across all files. Never reused or renumbered. |
 | 2 | `original_title` | text | Yes | Title of the original release **in its original language** — never an English or other international title for a non-English work. Non-Latin scripts are romanized (see [Original titles](#original-titles)). |
-| 3 | `edition_title` | text | Yes | Title as printed on the owned copy, with standard capitalization (as in the Spanish distributor/FilmAffinity listing, not ALL CAPS). Equal to `original_title` when they match. For an item inside a box set whose own title is not visible, the box-set title. When the copies are of different editions, the title they share (`Fallout 3`), and [`edition_types`](#edition_types-vocabulary) tells them apart (ADR-0024). |
+| 3 | `edition_title` | text | Yes | Title as printed on the owned copy, with standard capitalization (as in the Spanish distributor/FilmAffinity listing, not ALL CAPS). Equal to `original_title` when they match. For an item inside a box set whose own title is not visible, the box-set title. Without the kind of edition that [`edition_types`](#edition_types-vocabulary) records (`Borderlands 2`, not *Borderlands 2: Game of the Year Edition*), so with copies of different editions it is the title they share (`Fallout 3`); a version's own name stays (*Mafia: Edición definitiva*), see [Versions and editions](#versions-and-editions) (ADR-0024). |
 | 4 | `synopsis` | text | No | 1–2 sentences, in English, written in our own words (never copied). |
 | 5 | `genre` | list | No | English, lowercase, hyphens instead of spaces, e.g. `sci-fi\|martial-arts`. Canonical forms only (see [Tags and genres](#tags-and-genres)). |
 | 6 | `creator` | list | No | Movies: director. Video games: developer studio. Books and technical books: author. Series: creator/showrunner. |
@@ -127,7 +127,7 @@ follow the same rules; moving a title from one to the other gives it a new id.
 
 Documentation and all free-text data (`synopsis`, `genre`, `tags`, `notes`) are in **English**.
 Titles are kept as published: `original_title` in the original language and `edition_title`
-as printed on the owned copy.
+as printed on the owned copy, without the kind of edition (ADR-0024).
 
 ## Vocabularies
 
@@ -197,7 +197,7 @@ several. A value outside the media types it applies to is a warning.
 | `special` | Special edition (Deluxe, Ultimate, Premium…) | all |
 | `steelbook` | Metal case | movies, series, video games |
 | `goty` | Game of the Year edition | video games |
-| `definitive` | Definitive, Complete or Remastered edition that gathers the add-ons | video games |
+| `complete` | The same game with all its add-ons (Complete, Ultimate with every DLC…); a remaster or a Definitive Edition is another version, see [Versions](#versions-and-editions) | video games |
 | `budget` | Budget re-release (Platinum, Classics, Essentials, Player's Choice…) | movies, series, video games |
 | `other` | Another kind, explained in `notes` | all |
 
@@ -246,7 +246,7 @@ each is held in (`Physical`, `Code in box`, `Digital`):
 **`edition_types`** (ADR-0024) are the kinds of edition, like `missing_items`: unprefixed
 for the whole edition (every copy), or every value prefixed with its copy. That all-or-none is
 the column's own: a condition for the whole edition beside kinds per copy is valid.
-`edition_title` holds what the copies share, the plain title when their editions differ.
+`edition_title` never repeats a kind recorded here: it is the title the copies share.
 
 ## Original titles
 
@@ -263,6 +263,20 @@ scripts use the standard romanization of that title:
 
 Video games keep the title of their first release in its original market (Western games keep
 their English title).
+
+### Versions and editions
+
+A **version** is another release of a work with its own name and content: a remaster, a remake,
+a Definitive Edition, a director's cut… (*Sleeping Dogs: Definitive Edition*, *Doom 3: BFG
+Edition*, *Bully: Scholarship Edition*). It is its own row, with its own `original_title` and
+the `release_date` of that version, even beside a row for the original.
+
+An **edition** is the same work in another package or with its add-ons: Game of the Year,
+Complete, Collector's, steelbook, budget re-release… It is a copy of the same row, recorded in
+`edition_types`, and `edition_title` does not repeat it (ADR-0024).
+
+When in doubt: if the box names a version that changes the game itself, it is a version; if it
+only adds packaging, extras or the existing add-ons, it is an edition.
 
 ## Tags and genres
 

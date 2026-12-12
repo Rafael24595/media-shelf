@@ -32,7 +32,10 @@ any data used it: what the owner wants to tell apart and look for is the *kind* 
 already on the box, in `edition_title`. Putting the kinds in `formats` was also considered and
 rejected: in movies, series and books `formats` names the copies, so a steelbook Blu-ray would
 become two copies, and the digital-only rules and the format counts would mix media and
-editions.
+editions. A `definitive` kind was dropped before any data used it, too: a Definitive Edition
+or a remaster has its own name and content, like *Assassin's Creed IV* and its remaster, so it
+is another version of the game, not a kind of edition; `complete` keeps the case of the same
+game sold with all its add-ons.
 
 ## Decision
 
@@ -81,7 +84,7 @@ editions.
   | `special` | Special edition (Deluxe, Ultimate, Premium…) | all |
   | `steelbook` | Metal case | movies, series, video games |
   | `goty` | Game of the Year edition | video games |
-  | `definitive` | Definitive, Complete or Remastered edition that gathers the add-ons | video games |
+  | `complete` | The same game with all its add-ons (Complete, Ultimate with every DLC…) | video games |
   | `budget` | Budget re-release (Platinum, Classics, Essentials, Player's Choice…) | movies, series, video games |
   | `other` | Another kind, explained in `notes` | all |
 
@@ -92,9 +95,13 @@ editions.
   the rules of section 1. This all-or-none is the column's own: a row may have a condition
   for the whole edition and kinds per copy, as rows migrated from ADR-0022 will.
 - `other` needs an explanation in `notes`.
-- `edition_title` keeps the title as printed on the owned copy when there is one copy or the
-  copies share it; when they differ, it is the title the copies share (`Fallout 3`), and
-  `edition_types` tells the copies apart. Its rules do not otherwise change.
+- `edition_title` is the title as printed without the kind of edition that `edition_types`
+  records (`Borderlands 2`, not *Borderlands 2: Game of the Year Edition*), so with copies of
+  different editions it is the title they share (`Fallout 3`). Its rules do not otherwise
+  change.
+- A **version** with its own name and content (a remaster, a remake, a Definitive Edition: *Sleeping
+  Dogs: Definitive Edition*, *Doom 3: BFG Edition*) is not a kind of edition: it is its own
+  row, with its own `original_title` and `release_date`, and its name stays in the title.
 - A new kind is a vocabulary change: an ADR, as for any vocabulary.
 
 ### 4. Versions
