@@ -1,6 +1,7 @@
 # ADR-0004: Review tracking (`reviewed` flag and review queue)
 
-- **Status:** Accepted; photo locations superseded by ADR-0010
+- **Status:** Accepted; photo locations superseded by ADR-0010; the reset of `reviewed`
+  amended by ADR-0023 (any change not made by hand)
 - **Date:** 2026-11-09
 
 ## Context

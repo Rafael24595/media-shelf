@@ -11,7 +11,7 @@ in an ADR before it is applied.
 | [0001](0001-initial-csv-schema.md) | Initial CSV schema | Accepted | 2026-11-09 |
 | [0002](0002-split-title-into-original-and-edition.md) | Split `title` into `original_title` and `edition_title` | Accepted | 2026-11-09 |
 | [0003](0003-one-file-per-media-type.md) | One CSV file per media type | Accepted | 2026-11-09 |
-| [0004](0004-review-tracking.md) | Review tracking (`reviewed` flag and review queue) | Accepted | 2026-11-09 |
+| [0004](0004-review-tracking.md) | Review tracking (`reviewed` flag and review queue) | Accepted; amended by 0023 | 2026-11-09 |
 | [0005](0005-data-conventions.md) | Data conventions (platform names, original titles, tags and genres) | Accepted | 2026-11-10 |
 | [0006](0006-machine-readable-schema-and-go-validator.md) | Machine-readable schema and Go validator | Accepted | 2026-11-10 |
 | [0007](0007-rename-to-media-shelf.md) | Rename the project to media-shelf | Accepted | 2026-11-10 |
@@ -30,6 +30,7 @@ in an ADR before it is applied.
 | [0020](0020-wish-requests.md) | Wish requests | Accepted | 2026-12-07 |
 | [0021](0021-code-in-box-format.md) | `Code in box` format for video games | Accepted | 2026-12-09 |
 | [0022](0022-condition-and-missing-items-per-copy.md) | Condition and missing items per copy | Accepted | 2026-12-10 |
+| [0023](0023-changes-not-made-by-hand-reset-reviewed.md) | Any change not made by hand resets `reviewed` | Accepted | 2026-12-12 |
 
 ## Process
 
