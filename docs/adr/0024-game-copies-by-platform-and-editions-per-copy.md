@@ -1,4 +1,4 @@
-# ADR-0024: Game copies by platform, and an edition per copy
+# ADR-0024: Game copies by platform, and the kind of edition of each copy
 
 - **Status:** Accepted
 - **Date:** 2026-12-12
@@ -23,7 +23,16 @@ Every media type also has copies of different editions, and `edition_title` hold
 Fallout 3 is a Collector's Edition on PS3 and the standard edition on Xbox 360; Red Dead
 Redemption is the PS5 edition and the Xbox 360 Classics Game of the Year Edition; a film can
 be a standard DVD and a Blu-ray steelbook. Today the differences are written in `notes`, by
-hand and in different words each time.
+hand and in different words each time ("Collector's", "coleccionista", "Collector's Ed."), so
+they can be neither checked, filtered nor counted.
+
+A first draft of this ADR gave each copy a free-text `editions` value. It was changed before
+any data used it: what the owner wants to tell apart and look for is the *kind* of edition
+(collector's, steelbook, Game of the Year…), from a fixed list; the edition's exact name is
+already on the box, in `edition_title`. Putting the kinds in `formats` was also considered and
+rejected: in movies, series and books `formats` names the copies, so a steelbook Blu-ray would
+become two copies, and the digital-only rules and the format counts would mix media and
+editions.
 
 ## Decision
 
@@ -58,52 +67,69 @@ hand and in different words each time.
   PS3 in an account are `PS3:Physical+Digital`, whose condition is the disc's.
 - The wishlist does not change: a wish names the platforms and formats wanted, not copies.
 
-### 3. `editions`: the edition of each copy
+### 3. `edition_types`: the kind of edition of each copy
 
-- New optional core column **`editions`** (list), the 17th core column, after `countries`,
-  in the five data files.
-- Its values are always prefixed with a copy, `<copy>:<edition>`:
-  `PS3:Collector's Edition|Xbox 360:Standard edition`,
-  `DVD:Standard edition|Blu-ray:Steelbook`. A copy without a value has no edition worth
-  telling apart. The prefixes follow the rules of section 1; an edition may not contain `|`.
+- New optional core column **`edition_types`** (list), the 17th core column, after
+  `countries`, in the five data files, with the vocabulary `edition_types` of `schema.json`.
+  Like `missing_items`, each value says the media types it usually applies to (other media
+  types get a warning):
+
+  | Value | Meaning | Applies to |
+  |---|---|---|
+  | `collectors` | Collector's edition | all |
+  | `limited` | Limited edition | all |
+  | `special` | Special edition (Deluxe, Ultimate, Premium…) | all |
+  | `steelbook` | Metal case | movies, series, video games |
+  | `goty` | Game of the Year edition | video games |
+  | `definitive` | Definitive, Complete or Remastered edition that gathers the add-ons | video games |
+  | `budget` | Budget re-release (Platinum, Classics, Essentials, Player's Choice…) | movies, series, video games |
+  | `other` | Another kind, explained in `notes` | all |
+
+  No value is a standard edition. A copy can have several (`limited` and `steelbook`).
+- **As `missing_items`**: unprefixed, the values are the whole edition's, so every copy's;
+  with several copies, either every value is prefixed with its copy or none is:
+  `PS3:collectors`, `Blu-ray+4K UHD:limited|Blu-ray+4K UHD:steelbook`. The prefixes follow
+  the rules of section 1. This all-or-none is the column's own: a row may have a condition
+  for the whole edition and kinds per copy, as rows migrated from ADR-0022 will.
+- `other` needs an explanation in `notes`.
 - `edition_title` keeps the title as printed on the owned copy when there is one copy or the
   copies share it; when they differ, it is the title the copies share (`Fallout 3`), and
-  `editions` says the rest. Its rules do not otherwise change.
-- Editions are free text in English, as written on the box when it has a name ("Game of the
-  Year Edition", "Collector's Edition", "Steelbook"), "Standard edition" for the plain one.
+  `edition_types` tells the copies apart. Its rules do not otherwise change.
+- A new kind is a vocabulary change: an ADR, as for any vocabulary.
 
 ### 4. Versions
 
 `schema.json` `version` becomes `ADR-0024`; `docs/csv-schema.md` describes `copies_by`, the
-game `formats` per copy and `editions`.
+game `formats` per copy and `edition_types`.
 
 ## Consequences
 
-- Each copy of a game has its own state and pieces, and each copy of any title its own
-  edition, in fields the validator checks instead of `notes`.
+- Each copy of a game has its own state and pieces, and each copy of any title its kind of
+  edition, from a list the validator checks instead of `notes`, which the collection can be
+  filtered by ("my steelbooks").
 - Most rows do not change: one platform and unprefixed `formats` read as today.
 - `formats` means two things: in movies, series and books it names the copies; in games it
   describes them. `copies_by` in the schema says which, and the documentation says it next
   to the column, so that tools and agents do not mix them up.
 - The validator and media-shelf-ui gain the rules: the copies come from `copies_by`, the
-  game `formats` is checked per copy, and the item form edits copies by platform with their
-  format and edition. The collection's format filter must match a game's format whatever
+  game `formats` and `edition_types` are checked per copy, and the item form edits copies by
+  platform with their format and kinds of edition (chips, as the missing items). The collection's format filter must match a game's format whatever
   its copy.
 - The cataloger, auditor and reviewer prompts and the cataloguing skill must learn it; until
-  they do, unprefixed `formats` and an empty `editions` stay valid.
+  they do, unprefixed `formats` and an empty `edition_types` stay valid.
 - A new core column changes every data file's header: a migration program.
 
 ## Migration
 
-A Go program, `scripts/migrations/adr_0024_editions` (ADR-0006), in `media-shelf-data`:
+A Go program, `scripts/migrations/adr_0024_edition_types` (ADR-0006), in `media-shelf-data`:
 
-1. Adds the empty `editions` column after `countries` in `movies.csv`, `video_games.csv`,
+1. Adds the empty `edition_types` column after `countries` in `movies.csv`, `video_games.csv`,
    `books.csv`, `technical_books.csv` and `series.csv`; no other value changes.
 2. `data/shelf.json`: `schema_version` → `ADR-0024`.
 
 The six games with several platforms (GAM-0003, GAM-0006, GAM-0012, GAM-0020, GAM-0027,
-GAM-0028) keep their unprefixed values, which stay valid. Their copies, conditions and
-editions, now in `notes`, are moved to the new fields afterwards as ordinary edits checked by
+GAM-0028) keep their unprefixed values, which stay valid. Their copies, conditions and kinds
+of edition, now in `notes`, are moved to the new fields afterwards as ordinary edits checked by
 the owner, not by the program: which copy a condition belongs to is not in the data.
 
 In `media-shelf-data-template`: the same header change, and `schema_version` → `ADR-0024`.

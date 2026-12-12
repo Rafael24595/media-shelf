@@ -31,7 +31,7 @@ in an ADR before it is applied.
 | [0021](0021-code-in-box-format.md) | `Code in box` format for video games | Accepted | 2026-12-09 |
 | [0022](0022-condition-and-missing-items-per-copy.md) | Condition and missing items per copy | Accepted; amended by 0024 | 2026-12-10 |
 | [0023](0023-changes-not-made-by-hand-reset-reviewed.md) | Any change not made by hand resets `reviewed` | Accepted | 2026-12-12 |
-| [0024](0024-game-copies-by-platform-and-editions-per-copy.md) | Game copies by platform, and an edition per copy | Accepted | 2026-12-12 |
+| [0024](0024-game-copies-by-platform-and-editions-per-copy.md) | Game copies by platform, and the kind of edition of each copy | Accepted | 2026-12-12 |
 
 ## Process
 
