@@ -1,4 +1,4 @@
-module adr_0024_editions
+module adr_0024_edition_types
 
 go 1.27.4
 

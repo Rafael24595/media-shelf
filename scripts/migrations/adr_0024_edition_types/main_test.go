@@ -38,12 +38,12 @@ func TestMigrate(t *testing.T) {
 	dir := dataFolder(t, "id,platform,condition,countries,platform2\nGAM-0003,PS3|Xbox 360,4,US,x\n")
 	require.Nil(t, migrate(dir))
 
-	assert.Equal(t, "id,notes,countries,editions,actors\nMOV-0001,\"two\nlines, \"\"quoted\"\"\",US,,A|B\n", readFile(t, dir, "movies.csv"))
-	assert.Equal(t, "id,platform,condition,countries,editions,platform2\nGAM-0003,PS3|Xbox 360,4,US,,x\n",
+	assert.Equal(t, "id,notes,countries,edition_types,actors\nMOV-0001,\"two\nlines, \"\"quoted\"\"\",US,,A|B\n", readFile(t, dir, "movies.csv"))
+	assert.Equal(t, "id,platform,condition,countries,edition_types,platform2\nGAM-0003,PS3|Xbox 360,4,US,,x\n",
 		readFile(t, dir, "video_games.csv"), "no value changes, not even of the games with several platforms")
-	assert.Equal(t, "id,countries,editions,isbn,publisher,pages\nBOK-0001,US,,,,\n", readFile(t, dir, "books.csv"))
-	assert.Equal(t, "id,countries,editions,isbn,publisher,pages\n", readFile(t, dir, "technical_books.csv"))
-	assert.Equal(t, "id,countries,editions,series_type,seasons,actors\nSER-0001,,,series,1,\n", readFile(t, dir, "series.csv"))
+	assert.Equal(t, "id,countries,edition_types,isbn,publisher,pages\nBOK-0001,US,,,,\n", readFile(t, dir, "books.csv"))
+	assert.Equal(t, "id,countries,edition_types,isbn,publisher,pages\n", readFile(t, dir, "technical_books.csv"))
+	assert.Equal(t, "id,countries,edition_types,series_type,seasons,actors\nSER-0001,,,series,1,\n", readFile(t, dir, "series.csv"))
 	assert.Equal(t, "{\n  \"schema_version\": \"ADR-0024\"\n}\n", readFile(t, dir, "shelf.json"))
 
 	err := migrate(dir)
@@ -54,7 +54,7 @@ func TestMigrate(t *testing.T) {
 func TestMigrateWritesNothingWhenAFileFails(t *testing.T) {
 	cases := map[string]string{
 		"id,countries\r\nGAM-0001,US\r\n":       "CR found",
-		"id,countries,editions\nGAM-0001,US,\n": "already exists",
+		"id,countries,edition_types\nGAM-0001,US,\n": "already exists",
 		"id,platform\nGAM-0001,PS3\n":           "no countries column",
 		"id,countries\nGAM-0001,\"US\"\n":       "not written as the data tools write",
 		"id,countries\nGAM-0001,\"open,US\n":    "quote",

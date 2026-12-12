@@ -1,5 +1,5 @@
-// Command adr_0024_editions migrates a data folder from schema ADR-0022 to ADR-0024: it
-// inserts the empty `editions` column after `countries` in the five media files and sets
+// Command adr_0024_edition_types migrates a data folder from schema ADR-0022 to ADR-0024: it
+// inserts the empty `edition_types` column after `countries` in the five media files and sets
 // schema_version in shelf.json. No value changes: unprefixed values keep their meaning, and
 // moving what notes say of copies into the new fields is left to the owner.
 //
@@ -24,7 +24,7 @@ import (
 const (
 	from   = "ADR-0022"
 	to     = "ADR-0024"
-	column = "editions"
+	column = "edition_types"
 	after  = "countries"
 )
 
@@ -32,7 +32,7 @@ var files = []string{"movies.csv", "video_games.csv", "books.csv", "technical_bo
 
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: adr_0024_editions <data folder>")
+		fmt.Fprintln(os.Stderr, "usage: adr_0024_edition_types <data folder>")
 		os.Exit(2)
 	}
 	if err := migrate(os.Args[1]); err != nil {
@@ -125,7 +125,7 @@ func encode(recs [][]string) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
-// insertColumn returns a copy of recs with an empty editions field after countries.
+// insertColumn returns a copy of recs with an empty edition_types field after countries.
 func insertColumn(recs [][]string) ([][]string, error) {
 	header := recs[0]
 	if slices.Contains(header, column) {
@@ -154,14 +154,14 @@ func checkMigrated(before, after [][]string) error {
 	}
 	at := slices.Index(after[0], column)
 	if at < 0 {
-		return errors.New("editions column missing")
+		return errors.New("edition_types column missing")
 	}
 	for i := range before {
 		if len(after[i]) != len(before[i])+1 {
 			return fmt.Errorf("record %d: %d fields became %d", i+1, len(before[i]), len(after[i]))
 		}
 		if i > 0 && after[i][at] != "" {
-			return fmt.Errorf("record %d: editions is not empty", i+1)
+			return fmt.Errorf("record %d: edition_types is not empty", i+1)
 		}
 		if !slices.Equal(slices.Delete(slices.Clone(after[i]), at, at+1), before[i]) {
 			return fmt.Errorf("record %d changed", i+1)
