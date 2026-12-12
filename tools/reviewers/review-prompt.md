@@ -42,6 +42,10 @@ Photos are in `media-shelf-data/.source/` (`pending/`, `pending/processed/`, `re
   Check first: an owned title gets no wish (say so in `summary`, with its id) unless the note
   asks for another edition; a title already wanted gets `update_wish` on that wish. For each
   wish in `entries`, complete or correct it with `update_wish`.
+- A row with several copies (formats; platforms in video games) follows *Copies* in
+  `docs/csv-schema.md` (ADR-0022, ADR-0024): a merge that adds a copy prefixes `condition`,
+  `missing_items` and `editions` when the copies differ, and in video games `formats` too when
+  the platforms differ in it.
 - The owner's `note` in the request is part of the instructions.
 - Never invent data and never set personal fields (`consumed` other than `false`, `rating`,
   `condition`, `missing_items`) unless the note states them.

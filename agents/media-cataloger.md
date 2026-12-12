@@ -29,9 +29,12 @@ auditor's job.
 3. From the photo, take: `edition_title` as printed (standard capitalization, not ALL CAPS),
    `formats` (vocabulary values of that file only), `platform` (video games, from the platform vocabulary), and only what is
    clearly visible for `condition` and `missing_items` (e.g. a loose cartridge means `box`).
-   When the formats are separate copies in different states, prefix each value with its copy
-   (`DVD:3|Blu-ray+4K UHD:5`, see Copies in `docs/csv-schema.md`, ADR-0022); otherwise leave
-   them unprefixed.
+   When the row has separate copies in different states, prefix each value with its copy
+   (`DVD:3|Blu-ray+4K UHD:5`; in video games the copies are the platforms, `PS3:5|Xbox 360:3`;
+   see Copies in `docs/csv-schema.md`, ADR-0022, ADR-0024); otherwise leave them unprefixed.
+   When copies are of different editions, `edition_title` is the title they share and
+   `editions` names each (`PS3:Collector's Edition|Xbox 360:Standard edition`). In video games
+   `formats` stays unprefixed unless the platforms differ in it (`PS3:Physical|PS4:Digital`).
 4. Research on reliable sources (Wikipedia, IMDb, FilmAffinity, MobyGames, publisher or studio
    pages) and cite them:
    - `original_title`: original release in its **original language** (never an English
@@ -74,7 +77,7 @@ One CSV block per media type found, each with that file's exact header from
 
 ```csv
 # movies.csv (media-shelf-data)
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,actors
 ,...
 ```
 
