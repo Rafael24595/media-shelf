@@ -25,7 +25,7 @@
       "name": "edition_title",
       "type": "text",
       "required": true,
-      "description": "Title as printed on the owned copy, standard capitalization; when the copies are of different editions, the title they share, and editions tells them apart (ADR-0024)"
+      "description": "Title as printed on the owned copy, standard capitalization; when the copies are of different editions, the title they share, and edition_types tells their kinds apart (ADR-0024)"
     },
     {
       "name": "synopsis",
@@ -120,10 +120,11 @@
       "description": "ISO 3166-1 alpha-2 codes, main first: production countries (movies, series), the developer studio's country (video games), the author's country (books)"
     },
     {
-      "name": "editions",
+      "name": "edition_types",
       "type": "list",
       "required": false,
-      "description": "The edition of each copy whose edition is worth telling apart, always prefixed with its copy: PS3:Collector's Edition|Xbox 360:Standard edition, DVD:Standard edition|Blu-ray:Steelbook (ADR-0024)"
+      "values": "edition_types",
+      "description": "What kind of edition each copy is, from the vocabulary; empty = a standard edition. Unprefixed for the whole edition, or each value prefixed with its copy, PS3:collectors|Blu-ray:steelbook (ADR-0024)"
     }
   ],
   "media_types": {
@@ -322,6 +323,52 @@
       "pages": [
         "book",
         "technical_book"
+      ],
+      "other": [
+        "movie",
+        "series",
+        "video_game",
+        "book",
+        "technical_book"
+      ]
+    },
+    "edition_types": {
+      "collectors": [
+        "movie",
+        "series",
+        "video_game",
+        "book",
+        "technical_book"
+      ],
+      "limited": [
+        "movie",
+        "series",
+        "video_game",
+        "book",
+        "technical_book"
+      ],
+      "special": [
+        "movie",
+        "series",
+        "video_game",
+        "book",
+        "technical_book"
+      ],
+      "steelbook": [
+        "movie",
+        "series",
+        "video_game"
+      ],
+      "goty": [
+        "video_game"
+      ],
+      "definitive": [
+        "video_game"
+      ],
+      "budget": [
+        "movie",
+        "series",
+        "video_game"
       ],
       "other": [
         "movie",

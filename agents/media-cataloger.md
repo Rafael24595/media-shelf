@@ -32,8 +32,9 @@ auditor's job.
    When the row has separate copies in different states, prefix each value with its copy
    (`DVD:3|Blu-ray+4K UHD:5`; in video games the copies are the platforms, `PS3:5|Xbox 360:3`;
    see Copies in `docs/csv-schema.md`, ADR-0022, ADR-0024); otherwise leave them unprefixed.
-   When copies are of different editions, `edition_title` is the title they share and
-   `editions` names each (`PS3:Collector's Edition|Xbox 360:Standard edition`). In video games
+   The kind of edition goes in `edition_types` from its vocabulary (`collectors`, `steelbook`,
+   `goty`…; empty for a standard one), per copy when they differ (`PS3:collectors`); then
+   `edition_title` is the title the copies share. In video games
    `formats` stays unprefixed unless the platforms differ in it (`PS3:Physical|PS4:Digital`).
 4. Research on reliable sources (Wikipedia, IMDb, FilmAffinity, MobyGames, publisher or studio
    pages) and cite them:
@@ -77,7 +78,7 @@ One CSV block per media type found, each with that file's exact header from
 
 ```csv
 # movies.csv (media-shelf-data)
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,actors
 ,...
 ```
 

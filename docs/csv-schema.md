@@ -41,25 +41,25 @@ previous commit (ADR-0009).
 | Quoting | Fields containing commas, double quotes or line breaks are wrapped in double quotes; inner double quotes are doubled (`""`). |
 | Multi-value separator | `\|` (pipe), no surrounding spaces, no empty items. |
 | Header | Mandatory, exactly as defined below, in this order. |
-| One row per title | The same title owned in several editions/formats is a single row with several `formats` (in video games, several `platform`s). Without prefixes, `condition` and `missing_items` describe the edition as a whole (for separate copies, the worst copy and what is missing from any of them); with [copies](#copies), each value carries its copy (ADR-0022), and `editions` tells copies of different editions apart (ADR-0024). |
+| One row per title | The same title owned in several editions/formats is a single row with several `formats` (in video games, several `platform`s). Without prefixes, `condition` and `missing_items` describe the edition as a whole (for separate copies, the worst copy and what is missing from any of them); with [copies](#copies), each value carries its copy (ADR-0022), and `edition_types` tells the kind of edition of each copy (ADR-0024). |
 
 ## Headers
 
 ```csv
 # movies.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,actors
 
 # video_games.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,platform,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,platform,actors
 
 # books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,isbn,publisher,pages
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,isbn,publisher,pages
 
 # technical_books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,isbn,publisher,pages
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,isbn,publisher,pages
 
 # series.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,series_type,seasons,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,series_type,seasons,actors
 ```
 
 ## Common core columns (all files)
@@ -68,7 +68,7 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 |---|---|---|---|---|
 | 1 | `id` | text | Yes | `<PREFIX>-<NNNN>` (prefix of the file, four digits, zero-padded), e.g. `MOV-0001`. Sequential per file, unique across all files. Never reused or renumbered. |
 | 2 | `original_title` | text | Yes | Title of the original release **in its original language** — never an English or other international title for a non-English work. Non-Latin scripts are romanized (see [Original titles](#original-titles)). |
-| 3 | `edition_title` | text | Yes | Title as printed on the owned copy, with standard capitalization (as in the Spanish distributor/FilmAffinity listing, not ALL CAPS). Equal to `original_title` when they match. For an item inside a box set whose own title is not visible, the box-set title. When the copies are of different editions, the title they share (`Fallout 3`), and [`editions`](#copies) tells them apart (ADR-0024). |
+| 3 | `edition_title` | text | Yes | Title as printed on the owned copy, with standard capitalization (as in the Spanish distributor/FilmAffinity listing, not ALL CAPS). Equal to `original_title` when they match. For an item inside a box set whose own title is not visible, the box-set title. When the copies are of different editions, the title they share (`Fallout 3`), and [`edition_types`](#edition_types-vocabulary) tells them apart (ADR-0024). |
 | 4 | `synopsis` | text | No | 1–2 sentences, in English, written in our own words (never copied). |
 | 5 | `genre` | list | No | English, lowercase, hyphens instead of spaces, e.g. `sci-fi\|martial-arts`. Canonical forms only (see [Tags and genres](#tags-and-genres)). |
 | 6 | `creator` | list | No | Movies: director. Video games: developer studio. Books and technical books: author. Series: creator/showrunner. |
@@ -82,7 +82,7 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 | 14 | `notes` | text | No | Free notes, in English. |
 | 15 | `reviewed` | boolean | Yes | `true` = the owner confirmed the row's identification and data against the owned copy; `false` = not confirmed (default for new rows). Only the owner sets `true` (in media-shelf-ui, or telling Claude explicitly). Any change to the row not made by the owner by hand (a proposal applied, a change by Claude) resets it to `false`, whatever the field (ADR-0023). |
 | 16 | `countries` | list | No | Where the title comes from, as [country codes](#countries-vocabulary), the main one first, no repeats (ADR-0017). Movies and series: the production countries, as in the credits or the title's Wikipedia article. Video games: the country of the developer studio (`creator`), not of the publisher. Books and technical books: the author's country (with several authors, theirs in the order of `creator`). "Hollywood" is not a country: American films are `US`. Empty = unknown. Like any field, changed by a proposal or by Claude it resets `reviewed` (ADR-0023). |
-| 17 | `editions` | list | No | The edition of each copy worth telling apart, always prefixed with its copy: `PS3:Collector's Edition\|Xbox 360:Standard edition`, `DVD:Standard edition\|Blu-ray:Steelbook` (see [Copies](#copies), ADR-0024). Free text in English, the edition's name as on the box, `Standard edition` for the plain one. |
+| 17 | `edition_types` | list | No | The kind of edition, from the [vocabulary](#edition_types-vocabulary): empty = a standard edition. Unprefixed for the whole edition, or per copy with a prefix (`PS3:collectors`), see [Copies](#copies) (ADR-0024). `other` requires an explanation in `notes`. |
 
 ## Type-specific columns
 
@@ -185,6 +185,22 @@ made (a Soviet film shot by Mosfilm is `RU`). Interfaces show the codes by their
 | `pages` | Loose or torn pages | books, technical books |
 | `other` | Anything else (must be detailed in `notes`) | all |
 
+### `edition_types` vocabulary
+
+The kind of edition of a copy (ADR-0024). No value is a standard edition; a copy can have
+several. A value outside the media types it applies to is a warning.
+
+| Value | Meaning | Applies to |
+|---|---|---|
+| `collectors` | Collector's edition | all |
+| `limited` | Limited edition | all |
+| `special` | Special edition (Deluxe, Ultimate, Premium…) | all |
+| `steelbook` | Metal case | movies, series, video games |
+| `goty` | Game of the Year edition | video games |
+| `definitive` | Definitive, Complete or Remastered edition that gathers the add-ons | video games |
+| `budget` | Budget re-release (Platinum, Classics, Essentials, Player's Choice…) | movies, series, video games |
+| `other` | Another kind, explained in `notes` | all |
+
 ### Copies
 
 A copy is a group of what the owner holds together, named by the values of the media type's
@@ -198,12 +214,12 @@ copy joined by `+`:
 formats:       DVD|Blu-ray|4K UHD
 condition:     DVD:3|Blu-ray+4K UHD:5
 missing_items: Blu-ray+4K UHD:slipcover
-editions:      DVD:Standard edition|Blu-ray+4K UHD:Steelbook
+edition_types: Blu-ray+4K UHD:limited|Blu-ray+4K UHD:steelbook
 
 platform:      PS3|Xbox 360
 formats:       Physical
 condition:     PS3:5|Xbox 360:3
-editions:      PS3:Collector's Edition|Xbox 360:Standard edition
+edition_types: PS3:collectors
 ```
 
 - Without prefixes `condition` and `missing_items` apply to the edition as a whole: one copy,
@@ -227,10 +243,10 @@ each is held in (`Physical`, `Code in box`, `Digital`):
   the disc's.
 - A copy is digital-only when all its formats are digital-only.
 
-**`editions`** (ADR-0024) gives the edition of the copies whose editions differ, always
-prefixed with the copy, under the same prefix rules. `edition_title` then holds what the
-copies share, the plain title when nothing else. A copy without a value has no edition
-worth telling apart.
+**`edition_types`** (ADR-0024) are the kinds of edition, like `missing_items`: unprefixed
+for the whole edition (every copy), or every value prefixed with its copy. That all-or-none is
+the column's own: a condition for the whole edition beside kinds per copy is valid.
+`edition_title` holds what the copies share, the plain title when their editions differ.
 
 ## Original titles
 
@@ -315,24 +331,24 @@ added there and here through an ADR.
 
 ```csv
 # movies.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,actors
 MOV-0001,Blade Runner,Blade Runner,"A blade runner must hunt down four replicants who have returned to Earth.",sci-fi|noir,Ridley Scott,Blu-ray,1982-06-25,true,4,slipcover,9,cyberpunk|classic,"Final Cut edition",true,US,,Harrison Ford|Rutger Hauer|Sean Young
 
 # video_games.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,platform,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,platform,actors
 GAM-0001,Zelda no Densetsu: Toki no Ocarina,The Legend of Zelda: Ocarina of Time,"Link travels through time to stop Ganondorf.",action-adventure,Nintendo EAD,Physical,1998-11-21,true,3,box|manual,10,nintendo|retro,"Loose cartridge",true,JP,,N64,
-GAM-0002,Fallout 3,Fallout 3,"A vault dweller leaves the shelter to search for his father in post-nuclear Washington.",action-rpg,Bethesda Game Studios,Physical,2008-10-28,false,PS3:5|Xbox 360:3,Xbox 360:manual,,post-apocalyptic,,false,US,PS3:Collector's Edition|Xbox 360:Standard edition,PS3|Xbox 360,
+GAM-0002,Fallout 3,Fallout 3,"A vault dweller leaves the shelter to search for his father in post-nuclear Washington.",action-rpg,Bethesda Game Studios,Physical,2008-10-28,false,PS3:5|Xbox 360:3,Xbox 360:manual,,post-apocalyptic,,false,US,PS3:collectors,PS3|Xbox 360,
 
 # books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,isbn,publisher,pages
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,isbn,publisher,pages
 BOK-0001,Dune,Dune,"Paul Atreides and his family take control of the desert planet Arrakis.",sci-fi,Frank Herbert,Hardcover,1965-08-01,false,4,dust_jacket,,classic|saga,,false,US,,,,
 
 # technical_books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,isbn,publisher,pages
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,isbn,publisher,pages
 TEC-0001,Clean Code: A Handbook of Agile Software Craftsmanship,Clean Code,"Principles and practices for writing readable, maintainable code.",software-craftsmanship|refactoring,Robert C. Martin,Paperback,2008,false,4,,,,,false,US,,9780132350884,Prentice Hall,
 
 # series.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,editions,series_type,seasons,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,series_type,seasons,actors
 SER-0001,The Walking Dead,The Walking Dead: Primera temporada,"A sheriff's deputy wakes from a coma into a world overrun by the dead.",horror|drama,Frank Darabont,DVD,2010,false,,,,zombies|post-apocalyptic,,false,US,,series,1,Andrew Lincoln|Jon Bernthal|Sarah Wayne Callies
 ```
 

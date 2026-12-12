@@ -28,7 +28,7 @@ Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in t
    `consumed` is `true`; `other` in `missing_items` explained in `notes`; copy prefixes in
    `condition` and `missing_items` naming copies of the row (formats; platforms in video
    games), all values prefixed or none (ADR-0022, ADR-0024); in video games, `formats`
-   unprefixed or one value per platform; `editions` always prefixed with a copy; lists separated by `|` with no spaces; English, lowercase, hyphenated,
+   unprefixed or one value per platform; `edition_types` from its vocabulary, all prefixed or none; lists separated by `|` with no spaces; English, lowercase, hyphenated,
    canonical `genre` and `tags` (`schema/schema.json`); `platform` and `countries` from their
    vocabularies, with no nationality left in `tags`; `reviewed=false`.
 2. **Facts:** check `original_title`, `creator`, `release_date`, `actors` (original cast,
@@ -39,7 +39,7 @@ Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in t
    instead of developer studio (in `creator` and, for `countries`, its country); remake vs original; wrong item in a
    series; inaccurate synopsis details.
 3. **Photo:** open the photo (crop the full-resolution original if needed) and confirm that
-   `edition_title`, `formats`, platform, `condition`, `missing_items` and `editions` match what
+   `edition_title`, `formats`, platform, `condition`, `missing_items` and `edition_types` match what
    is visible.
    `edition_title` uses standard capitalization, keeping subtitles printed on the spine.
 4. **Synopsis:** accurate, 1–2 sentences, English, not copied from a source.
