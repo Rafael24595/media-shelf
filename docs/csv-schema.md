@@ -198,7 +198,7 @@ several. A value outside the media types it applies to is a warning.
 | `steelbook` | Metal case | movies, series, video games |
 | `goty` | Game of the Year edition | video games |
 | `complete` | The same game with all its add-ons (Complete, Ultimate with every DLC…); a remaster or a Definitive Edition is another version, see [Versions](#versions-and-editions) | video games |
-| `budget` | Budget re-release (Platinum, Classics, Essentials, Player's Choice…) | movies, series, video games |
+| `budget` | Budget re-release: Platinum, Classics, Essentials, Player's Choice… in video games; newspaper and kiosk collections, low-price lines in movies and series | movies, series, video games |
 | `other` | Another kind, explained in `notes` | all |
 
 ### Copies
