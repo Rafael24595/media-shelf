@@ -12,7 +12,7 @@ in an ADR before it is applied.
 | [0002](0002-split-title-into-original-and-edition.md) | Split `title` into `original_title` and `edition_title` | Accepted | 2026-11-09 |
 | [0003](0003-one-file-per-media-type.md) | One CSV file per media type | Accepted | 2026-11-09 |
 | [0004](0004-review-tracking.md) | Review tracking (`reviewed` flag and review queue) | Accepted; amended by 0023 | 2026-11-09 |
-| [0005](0005-data-conventions.md) | Data conventions (platform names, original titles, tags and genres) | Accepted | 2026-11-10 |
+| [0005](0005-data-conventions.md) | Data conventions (platform names, original titles, tags and genres) | Accepted; amended by 0026 | 2026-11-10 |
 | [0006](0006-machine-readable-schema-and-go-validator.md) | Machine-readable schema and Go validator | Accepted | 2026-11-10 |
 | [0007](0007-rename-to-media-shelf.md) | Rename the project to media-shelf | Accepted | 2026-11-10 |
 | [0008](0008-separate-data-repository.md) | Separate data repository with a schema-version manifest | Accepted (partially superseded by ADR-0009) | 2026-11-10 |
@@ -33,6 +33,7 @@ in an ADR before it is applied.
 | [0023](0023-changes-not-made-by-hand-reset-reviewed.md) | Any change not made by hand resets `reviewed` | Accepted | 2026-12-12 |
 | [0024](0024-game-copies-by-platform-and-editions-per-copy.md) | Game copies by platform, and the kind of edition of each copy | Accepted; amended by 0025 | 2026-12-12 |
 | [0025](0025-several-copies-of-one-format-or-platform.md) | Several copies of one format or platform | Accepted | 2026-12-12 |
+| [0026](0026-cantonese-titles-as-on-imdb.md) | Cantonese original titles as on IMDb | Accepted | 2026-12-13 |
 
 ## Process
 

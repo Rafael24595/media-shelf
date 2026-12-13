@@ -1,6 +1,6 @@
 # ADR-0005: Data conventions (platform names, original titles, tags and genres)
 
-- **Status:** Accepted
+- **Status:** Accepted; Cantonese titles amended by ADR-0026
 - **Date:** 2026-11-10
 
 ## Context

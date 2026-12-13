@@ -279,7 +279,7 @@ scripts use the standard romanization of that title:
 |---|---|
 | Japanese | Modified Hepburn (macrons allowed: *Rashōmon*) |
 | Mandarin | Hanyu Pinyin |
-| Cantonese (Hong Kong productions) | As listed by the Hong Kong Movie Database / Hong Kong Film Archive (usually as on IMDb) |
+| Cantonese (Hong Kong productions) | The original title as IMDb gives it; when IMDb gives none, or romanizes another title of the film, Jyutping without tones of the Chinese title of the original release (ADR-0026). A Hong Kong film shot in Mandarin follows the Mandarin rule |
 | Korean | Revised Romanization |
 | Other (Russian, Thai…) | The romanized form used by IMDb / Wikipedia |
 
