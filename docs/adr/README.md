@@ -18,7 +18,7 @@ in an ADR before it is applied.
 | [0008](0008-separate-data-repository.md) | Separate data repository with a schema-version manifest | Accepted (partially superseded by ADR-0009) | 2026-11-10 |
 | [0009](0009-self-contained-data-repository.md) | Self-contained data repository without archive copies | Accepted (partially superseded by ADR-0010) | 2026-11-10 |
 | [0010](0010-data-folder-and-photo-sources.md) | Data folder and photo sources in the data repository | Accepted | 2026-11-10 |
-| [0011](0011-review-requests-and-proposals.md) | Review requests and proposals | Accepted | 2026-11-10 |
+| [0011](0011-review-requests-and-proposals.md) | Review requests and proposals | Accepted; amended by 0027 | 2026-11-10 |
 | [0012](0012-claude-reviewer-adapter-in-go.md) | Claude reviewer adapter in Go | Accepted (partially superseded by ADR-0014) | 2026-11-16 |
 | [0013](0013-actors-column.md) | `actors` column for movies, video games and series | Accepted | 2026-11-16 |
 | [0014](0014-go-assert-in-go-tests.md) | go-assert in the tests of the Go programs | Accepted | 2026-11-18 |
@@ -34,6 +34,7 @@ in an ADR before it is applied.
 | [0024](0024-game-copies-by-platform-and-editions-per-copy.md) | Game copies by platform, and the kind of edition of each copy | Accepted; amended by 0025 | 2026-12-12 |
 | [0025](0025-several-copies-of-one-format-or-platform.md) | Several copies of one format or platform | Accepted | 2026-12-12 |
 | [0026](0026-cantonese-titles-as-on-imdb.md) | Cantonese original titles as on IMDb | Accepted | 2026-12-13 |
+| [0027](0027-linking-photos-to-a-row.md) | Linking photos to a row without changing it | Accepted | 2026-12-14 |
 
 ## Process
 

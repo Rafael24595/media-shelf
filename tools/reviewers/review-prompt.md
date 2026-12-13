@@ -73,7 +73,9 @@ Your final message must contain **only** this JSON object, nothing before or aft
   `related_ids` or `resolution`).
 - Every operation has `why` and `evidence` (photo name and position, source URLs).
 - Every `add_row` and `update_row` based on photos has `photos`: the names of the photos in
-  which that item can be seen (only those, not every photo of the request).
+  which that item can be seen (only those, not every photo of the request). A photo that
+  confirms a row with nothing to change is linked with an `update_row` that has `photos` and
+  no `changes` (ADR-0027).
 - Values are CSV texts: lists joined with `|`, booleans `true`/`false`, vocabulary values only.
 - If there is nothing to propose, return an empty `operations` list and say why in `summary`.
 - If you cannot do the work at all (unreadable photos, missing files), return

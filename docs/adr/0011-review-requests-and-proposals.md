@@ -1,6 +1,6 @@
 # ADR-0011: Review requests and proposals
 
-- **Status:** Accepted
+- **Status:** Accepted; `update_row` with photos alone since ADR-0027
 - **Date:** 2026-11-10
 
 ## Context

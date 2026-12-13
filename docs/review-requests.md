@@ -98,7 +98,7 @@ Tools must keep fields they do not know when they rewrite a request.
 | `op` | Required | Effect |
 |---|---|---|
 | `add_row` | `media` (a key of `media_types`), `fields` | New row; the id is assigned when applied. `ref` names it for later operations. |
-| `update_row` | `media`, `id`, `changes` | Changes fields of a row. |
+| `update_row` | `media`, `id`, `changes` and/or `photos` | Changes fields of a row; with `photos` alone, links them to the row without changing it (ADR-0027). |
 | `add_entry` | `fields` | New review-queue entry (open; id assigned when applied). `ref` allowed. |
 | `update_entry` | `id`, `changes` | Changes fields of an entry, including closing it (`status`, `resolution`). |
 | `add_wish` | `fields` | New wish (ADR-0020); the id and `created` are assigned when applied, and `status` and `priority` default to `wanted` and `normal`. `ref` allowed. |
@@ -107,7 +107,8 @@ Tools must keep fields they do not know when they rewrite a request.
 - **Values** are the CSV texts (lists with `|`, booleans `true`/`false`), and must follow the
   schema of `schema_version`.
 - **`reviewed`** is the owner's: every row an `add_row` or `update_row` adds or changes is
-  left `reviewed=false` when applied, whatever the operation says (ADR-0023).
+  left `reviewed=false` when applied, whatever the operation says (ADR-0023); linking photos
+  alone changes nothing (ADR-0027).
 - **`changes`** gives, per field, the value the reviewer saw (`from`) and the new one (`to`).
   When applying, an operation whose `from` values no longer match the data is a *conflict*
   and is not applied.
@@ -120,7 +121,9 @@ Tools must keep fields they do not know when they rewrite a request.
 - **`photos`** (optional, `add_row` and `update_row`): the photo file names (as under
   `.source/`) in which the row's item can be seen. Once the operation is applied, the
   interface adds them to the item's images, if an images folder is configured
-  (media-shelf-ui ADR-0015). A shelf photo can be listed in every row it shows.
+  (media-shelf-ui ADR-0015). A shelf photo can be listed in every row it shows. An
+  `update_row` with `photos` and no `changes` only links them: the row, its `reviewed` mark
+  included, does not change (ADR-0027).
 
 ## Wishes
 
