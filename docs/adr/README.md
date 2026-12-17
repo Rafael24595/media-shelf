@@ -35,6 +35,7 @@ in an ADR before it is applied.
 | [0025](0025-several-copies-of-one-format-or-platform.md) | Several copies of one format or platform | Accepted | 2026-12-12 |
 | [0026](0026-cantonese-titles-as-on-imdb.md) | Cantonese original titles as on IMDb | Accepted | 2026-12-13 |
 | [0027](0027-linking-photos-to-a-row.md) | Linking photos to a row without changing it | Accepted | 2026-12-14 |
+| [0028](0028-favorites.md) | Favourites | Accepted | 2026-12-17 |
 
 ## Process
 

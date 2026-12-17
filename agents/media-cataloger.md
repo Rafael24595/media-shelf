@@ -66,7 +66,8 @@ auditor's job.
    - type-specific columns (`isbn`, `publisher`, `pages`, `series_type`, `seasons`) only when
      visible or verifiable for the owned edition.
 5. Personal fields come only from the owner's notes or the photo: `consumed` (`false` when
-   unknown), `rating` (only if consumed), `condition`, `missing_items`.
+   unknown), `rating` (only if consumed), `condition`, `missing_items`; `favorite` only from
+   the owner's notes, otherwise empty (ADR-0028).
 6. Leave any value you cannot confirm **empty** and list it under *Flags*. Never invent data.
 7. If an item does not fit the schema (unknown format, missing piece, media type or a box set
    whose contents are not visible), keep it out of the rows and add a review queue entry
@@ -84,7 +85,7 @@ One CSV block per media type found, each with that file's exact header from
 
 ```csv
 # movies.csv (media-shelf-data)
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
 ,...
 ```
 

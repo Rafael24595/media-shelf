@@ -25,7 +25,8 @@ Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in t
 
 1. **Schema:** right file for its media type and exact header; required fields present; values
    inside the file's vocabularies and scales; `release_date` format; `rating` only when
-   `consumed` is `true`; `other` in `missing_items` explained in `notes`; copy prefixes in
+   `consumed` is `true`; `favorite` `true` only when the owner said it, otherwise empty
+   or `false` (ADR-0028); `other` in `missing_items` explained in `notes`; copy prefixes in
    `condition` and `missing_items` naming copies of the row (formats; platforms in video
    games), all values prefixed or none (ADR-0022, ADR-0024); a second copy of the same values
    numbered from 2 (`PS3#2`, ADR-0025); in video games, `formats` unprefixed or one value per

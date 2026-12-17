@@ -65,7 +65,8 @@ or several equally, is reported as unmatched; never guess.
   names to append to `photo`, ids to add to `related_ids` (new rows: "new").
 - **Evidence:** photo and position, and source URLs, for each fact; confidence.
 - **For the owner:** what only the owner can answer (consumed, rating, condition, missing
-  pieces, which copy they own) as short questions.
+  pieces, which copy they own) as short questions. Never ask whether a title is a favourite:
+  the owner marks those himself (ADR-0028).
 
 ### Photo matches (*Match* only)
 

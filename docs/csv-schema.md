@@ -7,7 +7,7 @@ machine-readable twin is [`schema/schema.json`](../schema/schema.json), which ev
 [`docs/adr/`](adr/README.md) and are only changed together, through an accepted ADR (see
 [ADR process](adr/README.md#process)).
 
-Current version: **ADR-0025** (2026-12-12)
+Current version: **ADR-0028** (2026-12-17)
 
 ## Files
 
@@ -47,19 +47,19 @@ previous commit (ADR-0009).
 
 ```csv
 # movies.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
 
 # video_games.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,platform,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,platform,actors
 
 # books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,isbn,publisher,pages
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
 
 # technical_books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,isbn,publisher,pages
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
 
 # series.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,series_type,seasons,actors
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,series_type,seasons,actors
 ```
 
 ## Common core columns (all files)
@@ -83,6 +83,7 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 | 15 | `reviewed` | boolean | Yes | `true` = the owner confirmed the row's identification and data against the owned copy; `false` = not confirmed (default for new rows). Only the owner sets `true` (in media-shelf-ui, or telling Claude explicitly). Any change to the row not made by the owner by hand (a proposal applied, a change by Claude) resets it to `false`, whatever the field (ADR-0023). |
 | 16 | `countries` | list | No | Where the title comes from, as [country codes](#countries-vocabulary), the main one first, no repeats (ADR-0017). Movies and series: the production countries, as in the credits or the title's Wikipedia article. Video games: the country of the developer studio (`creator`), not of the publisher. Books and technical books: the author's country (with several authors, theirs in the order of `creator`). "Hollywood" is not a country: American films are `US`. Empty = unknown. Like any field, changed by a proposal or by Claude it resets `reviewed` (ADR-0023). |
 | 17 | `edition_types` | list | No | The kind of edition, from the [vocabulary](#edition_types-vocabulary): empty = a standard edition. Unprefixed for the whole edition, or per copy with a prefix (`PS3:collectors`), see [Copies](#copies) (ADR-0024). `other` requires an explanation in `notes`. |
+| 18 | `favorite` | boolean | No | `true` = one of the owner's favourites, whatever the `rating` (a personal attachment, not a grade; it needs no rating and may be unconsumed). `false` or empty = not a favourite: empty counts as `false` (ADR-0028). Personal: only the owner sets it, cataloguers and reviewers leave it empty. |
 
 ## Type-specific columns
 
@@ -367,25 +368,25 @@ added there and here through an ADR.
 
 ```csv
 # movies.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,actors
-MOV-0001,Blade Runner,Blade Runner,"A blade runner must hunt down four replicants who have returned to Earth.",sci-fi|noir,Ridley Scott,Blu-ray,1982-06-25,true,4,slipcover,9,cyberpunk|classic,"Final Cut edition",true,US,,Harrison Ford|Rutger Hauer|Sean Young
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
+MOV-0001,Blade Runner,Blade Runner,"A blade runner must hunt down four replicants who have returned to Earth.",sci-fi|noir,Ridley Scott,Blu-ray,1982-06-25,true,4,slipcover,9,cyberpunk|classic,"Final Cut edition",true,US,,true,Harrison Ford|Rutger Hauer|Sean Young
 
 # video_games.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,platform,actors
-GAM-0001,Zelda no Densetsu: Toki no Ocarina,The Legend of Zelda: Ocarina of Time,"Link travels through time to stop Ganondorf.",action-adventure,Nintendo EAD,Physical,1998-11-21,true,3,box|manual,10,nintendo|retro,"Loose cartridge",true,JP,,N64,
-GAM-0002,Fallout 3,Fallout 3,"A vault dweller leaves the shelter to search for his father in post-nuclear Washington.",action-rpg,Bethesda Game Studios,Physical,2008-10-28,false,PS3:5|Xbox 360:3,Xbox 360:manual,,post-apocalyptic,,false,US,PS3:collectors,PS3|Xbox 360,
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,platform,actors
+GAM-0001,Zelda no Densetsu: Toki no Ocarina,The Legend of Zelda: Ocarina of Time,"Link travels through time to stop Ganondorf.",action-adventure,Nintendo EAD,Physical,1998-11-21,true,3,box|manual,10,nintendo|retro,"Loose cartridge",true,JP,,,N64,
+GAM-0002,Fallout 3,Fallout 3,"A vault dweller leaves the shelter to search for his father in post-nuclear Washington.",action-rpg,Bethesda Game Studios,Physical,2008-10-28,false,PS3:5|Xbox 360:3,Xbox 360:manual,,post-apocalyptic,,false,US,PS3:collectors,,PS3|Xbox 360,
 
 # books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,isbn,publisher,pages
-BOK-0001,Dune,Dune,"Paul Atreides and his family take control of the desert planet Arrakis.",sci-fi,Frank Herbert,Hardcover,1965-08-01,false,4,dust_jacket,,classic|saga,,false,US,,,,
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
+BOK-0001,Dune,Dune,"Paul Atreides and his family take control of the desert planet Arrakis.",sci-fi,Frank Herbert,Hardcover,1965-08-01,false,4,dust_jacket,,classic|saga,,false,US,,,,,
 
 # technical_books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,isbn,publisher,pages
-TEC-0001,Clean Code: A Handbook of Agile Software Craftsmanship,Clean Code,"Principles and practices for writing readable, maintainable code.",software-craftsmanship|refactoring,Robert C. Martin,Paperback,2008,false,4,,,,,false,US,,9780132350884,Prentice Hall,
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
+TEC-0001,Clean Code: A Handbook of Agile Software Craftsmanship,Clean Code,"Principles and practices for writing readable, maintainable code.",software-craftsmanship|refactoring,Robert C. Martin,Paperback,2008,false,4,,,,,false,US,,,9780132350884,Prentice Hall,
 
 # series.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,series_type,seasons,actors
-SER-0001,The Walking Dead,The Walking Dead: Primera temporada,"A sheriff's deputy wakes from a coma into a world overrun by the dead.",horror|drama,Frank Darabont,DVD,2010,false,,,,zombies|post-apocalyptic,,false,US,,series,1,Andrew Lincoln|Jon Bernthal|Sarah Wayne Callies
+id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,series_type,seasons,actors
+SER-0001,The Walking Dead,The Walking Dead: Primera temporada,"A sheriff's deputy wakes from a coma into a world overrun by the dead.",horror|drama,Frank Darabont,DVD,2010,false,,,,zombies|post-apocalyptic,,false,US,,,series,1,Andrew Lincoln|Jon Bernthal|Sarah Wayne Callies
 ```
 
 ## Review queue
