@@ -75,8 +75,8 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 | 7 | `formats` | list | Yes | Owned formats, from the file's [formats vocabulary](#formats-vocabulary). In movies, series and books they name the copies; in video games the platforms do, and `formats` says what each copy is held in, unprefixed for every copy or prefixed per copy (see [Copies](#copies), ADR-0024). |
 | 8 | `release_date` | date | No | Original first release: `YYYY-MM-DD`, or `YYYY` if only the year is known. |
 | 9 | `consumed` | boolean | Yes | `true` = watched/played/read; `false` = pending (default when unknown). |
-| 10 | `condition` | integer 1–5 | No | Physical wear (see [scale](#condition-scale)). Empty for digital-only items. Per copy with a prefix, see [Copies](#copies). |
-| 11 | `missing_items` | list | No | Missing pieces from the [vocabulary](#missing_items-vocabulary). Empty = complete. Per copy with a prefix, see [Copies](#copies). |
+| 10 | `condition` | integer 1–5 | No | Physical wear (see [scale](#condition-scale)). Never on a digital-only item or copy (ADR-0029). Per copy with a prefix, see [Copies](#copies). |
+| 11 | `missing_items` | list | No | Missing pieces from the [vocabulary](#missing_items-vocabulary). Empty = complete. Never on a digital-only item or copy (ADR-0029). Per copy with a prefix, see [Copies](#copies). |
 | 12 | `rating` | integer 1–10 | No | Personal rating. Only when `consumed` is `true`. |
 | 13 | `tags` | list | No | Free tags, English, lowercase, hyphens instead of spaces, e.g. `cyberpunk\|oscar-winner`. Canonical forms only; never repeat a genre of the same row (see [Tags and genres](#tags-and-genres)). |
 | 14 | `notes` | text | No | Free notes, in English. |
@@ -228,8 +228,8 @@ edition_types: PS3:collectors
 - A row's `condition` and `missing_items` values are all prefixed or all unprefixed.
 - A prefix names copy values of the row only, each once; copies do not overlap. A value named
   by no prefix is a copy of its own with nothing recorded (a digital copy, typically).
-- A copy has at most one `condition`; a condition on a copy that is only digital is a
-  warning.
+- A copy has at most one `condition`. A copy that is only digital has no `condition` and no
+  `missing_items` (ADR-0029).
 - Copies are written in the order of the vocabulary of `copies_by`, by their first value, and
   the values inside a copy in that order too.
 - Format and platform names never contain `:`, `+`, `#` or `|`.

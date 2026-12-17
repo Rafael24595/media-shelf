@@ -8,7 +8,7 @@ in an ADR before it is applied.
 
 | ADR | Title | Status | Date |
 |---|---|---|---|
-| [0001](0001-initial-csv-schema.md) | Initial CSV schema | Accepted | 2026-11-09 |
+| [0001](0001-initial-csv-schema.md) | Initial CSV schema | Accepted; amended by 0029 | 2026-11-09 |
 | [0002](0002-split-title-into-original-and-edition.md) | Split `title` into `original_title` and `edition_title` | Accepted | 2026-11-09 |
 | [0003](0003-one-file-per-media-type.md) | One CSV file per media type | Accepted | 2026-11-09 |
 | [0004](0004-review-tracking.md) | Review tracking (`reviewed` flag and review queue) | Accepted; amended by 0023 | 2026-11-09 |
@@ -29,13 +29,14 @@ in an ADR before it is applied.
 | [0019](0019-wishlist.md) | Wishlist | Accepted | 2026-12-07 |
 | [0020](0020-wish-requests.md) | Wish requests | Accepted | 2026-12-07 |
 | [0021](0021-code-in-box-format.md) | `Code in box` format for video games | Accepted | 2026-12-09 |
-| [0022](0022-condition-and-missing-items-per-copy.md) | Condition and missing items per copy | Accepted; amended by 0024, 0025 | 2026-12-10 |
+| [0022](0022-condition-and-missing-items-per-copy.md) | Condition and missing items per copy | Accepted; amended by 0024, 0025, 0029 | 2026-12-10 |
 | [0023](0023-changes-not-made-by-hand-reset-reviewed.md) | Any change not made by hand resets `reviewed` | Accepted | 2026-12-12 |
 | [0024](0024-game-copies-by-platform-and-editions-per-copy.md) | Game copies by platform, and the kind of edition of each copy | Accepted; amended by 0025 | 2026-12-12 |
 | [0025](0025-several-copies-of-one-format-or-platform.md) | Several copies of one format or platform | Accepted | 2026-12-12 |
 | [0026](0026-cantonese-titles-as-on-imdb.md) | Cantonese original titles as on IMDb | Accepted | 2026-12-13 |
 | [0027](0027-linking-photos-to-a-row.md) | Linking photos to a row without changing it | Accepted | 2026-12-14 |
 | [0028](0028-favorites.md) | Favourites | Accepted | 2026-12-17 |
+| [0029](0029-nothing-physical-on-digital-copies.md) | No condition or missing pieces on digital copies | Accepted | 2026-12-17 |
 
 ## Process
 
