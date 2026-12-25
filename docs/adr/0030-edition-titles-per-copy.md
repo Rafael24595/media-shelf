@@ -1,6 +1,6 @@
 # ADR-0030: Edition titles per copy
 
-- **Status:** Accepted
+- **Status:** Accepted; the column renamed `printed_title` by ADR-0031
 - **Date:** 2026-12-25
 - **Amends:** ADR-0002 (`edition_title`), ADR-0022 (copies), ADR-0024 (editions per copy)
 

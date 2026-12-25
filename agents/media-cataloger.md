@@ -26,7 +26,7 @@ auditor's job.
    mathematics and sciences as taught, architecture, design…: manuals, textbooks, references);
    popular science, essays, history, biography, art books and fiction are books; when in
    doubt, book (ADR-0018). The subjects of a technical book go in `genre`.
-3. From the photo, take: `edition_title` as printed (standard capitalization, not ALL CAPS),
+3. From the photo, take: `printed_title` as printed (standard capitalization, not ALL CAPS),
    `formats` (vocabulary values of that file only), `platform` (video games, from the platform vocabulary), and only what is
    clearly visible for `condition` and `missing_items` (e.g. a loose cartridge means `box`).
    When the row has separate copies in different states, prefix each value with its copy
@@ -36,7 +36,7 @@ auditor's job.
    differ is numbered in the prefixes: `PS3:5|PS3#2:4` (ADR-0025).
    The kind of edition goes in `edition_types` from its vocabulary (`collectors`, `steelbook`,
    `goty`…; empty for a standard one), per copy when they differ (`PS3:collectors`), and
-   `edition_title` leaves it out (`Borderlands 2`, not *Borderlands 2: Game of the Year
+   `printed_title` leaves it out (`Borderlands 2`, not *Borderlands 2: Game of the Year
    Edition*), so with different editions it is the title the copies share; when the copies'
    printed titles differ (another language, another release name), each copy's own, prefixed:
    `Blu-ray:Der Polarexpress|Blu-ray#2:Polar Express` (ADR-0030). Always give the
@@ -89,13 +89,13 @@ One CSV block per media type found, each with that file's exact header from
 
 ```csv
 # movies.csv (media-shelf-data)
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
 ,...
 ```
 
 ### Evidence
 
-One entry per row: `edition_title` → photo file and position, source URLs used for each
+One entry per row: `printed_title` → photo file and position, source URLs used for each
 researched field, and confidence (`high` / `medium` / `low`).
 
 ### Flags

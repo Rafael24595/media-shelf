@@ -42,17 +42,17 @@ Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in t
    instead of developer studio (in `creator` and, for `countries`, its country); remake vs original; wrong item in a
    series; inaccurate synopsis details.
 3. **Photo:** open the photo (crop the full-resolution original if needed) and confirm that
-   `edition_title`, `formats`, platform, `condition`, `missing_items` and `edition_types` match what
+   `printed_title`, `formats`, platform, `condition`, `missing_items` and `edition_types` match what
    is visible.
-   `edition_title` uses standard capitalization, keeping subtitles printed on the spine but
+   `printed_title` uses standard capitalization, keeping subtitles printed on the spine but
    not the kind of edition that `edition_types` records (GOTY, Collector's…). A remaster,
    remake or Definitive Edition is its own version: its own row and `original_title`.
 4. **Synopsis:** accurate, 1–2 sentences, English, not copied from a source.
 5. **Duplicates:** search the data file by `original_title` and year first (the creator too
-   when needed, as remakes share an original title), then by every copy's `edition_title`
+   when needed, as remakes share an original title), then by every copy's `printed_title`
    (case- and accent-insensitive; Finding a row in `docs/csv-schema.md`, ADR-0030). A match
    is another copy of the existing row, to be merged into it (add the new format, platform or
-   numbered copy, prefixing `edition_title` when its printed title differs), not added; a
+   numbered copy, prefixing `printed_title` when its printed title differs), not added; a
    copy the row already has (same format or platform, kind of edition and printed title) is
    a duplicate.
 6. **Batch consistency:** the same title must not appear twice in the batch.
@@ -61,11 +61,11 @@ Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in t
 
 For each proposed row, one verdict:
 
-- `APPROVED` — `edition_title`.
-- `CHANGES` — `edition_title`: list of `field: proposed -> corrected` with the source URL for
+- `APPROVED` — `printed_title`.
+- `CHANGES` — `printed_title`: list of `field: proposed -> corrected` with the source URL for
   each correction.
-- `MERGE` — `edition_title`: existing `id` and the fields to update on that row.
-- `REJECTED` — `edition_title`: reason (e.g. misidentified item, cannot be verified).
+- `MERGE` — `printed_title`: existing `id` and the fields to update on that row.
+- `REJECTED` — `printed_title`: reason (e.g. misidentified item, cannot be verified).
 
 Then:
 
@@ -73,6 +73,6 @@ Then:
   `APPROVED` and `CHANGES` row in its final form.
 - **Review queue entries:** a CSV block (header of `review_queue.csv`, `id` empty) with
   one entry per `REJECTED` row and per remaining doubt about an approved row (reason
-  `needs_check`, mentioning the row's `edition_title` so its id can be filled in), merged with
+  `needs_check`, mentioning the row's `printed_title` so its id can be filled in), merged with
   the cataloger's entries, without duplicates.
 - **Open questions:** anything else the owner must decide.

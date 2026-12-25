@@ -47,19 +47,19 @@ previous commit (ADR-0009).
 
 ```csv
 # movies.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
 
 # video_games.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,platform,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,platform,actors
 
 # books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
 
 # technical_books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
 
 # series.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,series_type,seasons,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,series_type,seasons,actors
 ```
 
 ## Common core columns (all files)
@@ -68,7 +68,7 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 |---|---|---|---|---|
 | 1 | `id` | text | Yes | `<PREFIX>-<NNNN>` (prefix of the file, four digits, zero-padded), e.g. `MOV-0001`. Sequential per file, unique across all files. Never reused or renumbered. |
 | 2 | `original_title` | text | Yes | Title of the original release **in its original language** — never an English or other international title for a non-English work. Non-Latin scripts are romanized (see [Original titles](#original-titles)). |
-| 3 | `edition_title` | text | Yes | Title as printed on the owned copy, with standard capitalization (as in the Spanish distributor/FilmAffinity listing, not ALL CAPS). Equal to `original_title` when they match. For an item inside a box set whose own title is not visible, the box-set title. Without the kind of edition that [`edition_types`](#edition_types-vocabulary) records (`Borderlands 2`, not *Borderlands 2: Game of the Year Edition*), so with copies of different editions it is the title they share (`Fallout 3`); a version's own name stays (*Mafia: Edición definitiva*), see [Versions and editions](#versions-and-editions) (ADR-0024). Unprefixed when every copy carries the same title; when they do not, each copy's own, prefixed with it (`Blu-ray:Der Polarexpress\|Blu-ray#2:Polar Express`), and the row is then shown by its `original_title` (see [Copies](#copies), ADR-0030). Never contains `\|`. |
+| 3 | `printed_title` | text | Yes | Title as printed on the owned copy (named `edition_title` until ADR-0031), with standard capitalization (as in the Spanish distributor/FilmAffinity listing, not ALL CAPS). Equal to `original_title` when they match. For an item inside a box set whose own title is not visible, the box-set title. Without the kind of edition that [`edition_types`](#edition_types-vocabulary) records (`Borderlands 2`, not *Borderlands 2: Game of the Year Edition*), so with copies of different editions it is the title they share (`Fallout 3`); a version's own name stays (*Mafia: Edición definitiva*), see [Versions and editions](#versions-and-editions) (ADR-0024). Unprefixed when every copy carries the same title; when they do not, each copy's own, prefixed with it (`Blu-ray:Der Polarexpress\|Blu-ray#2:Polar Express`), and the row is then shown by its `original_title` (see [Copies](#copies), ADR-0030). Never contains `\|`. |
 | 4 | `synopsis` | text | No | 1–2 sentences, in English, written in our own words (never copied). |
 | 5 | `genre` | list | No | English, lowercase, hyphens instead of spaces, e.g. `sci-fi\|martial-arts`. Canonical forms only (see [Tags and genres](#tags-and-genres)). |
 | 6 | `creator` | list | No | Movies: director. Video games: developer studio. Books and technical books: author. Series: creator/showrunner. |
@@ -127,7 +127,7 @@ follow the same rules; moving a title from one to the other gives it a new id.
 ## Data language
 
 Documentation and all free-text data (`synopsis`, `genre`, `tags`, `notes`) are in **English**.
-Titles are kept as published: `original_title` in the original language and `edition_title`
+Titles are kept as published: `original_title` in the original language and `printed_title`
 as printed on the owned copies, without the kind of edition (ADR-0024), each copy's own when
 they differ (ADR-0030).
 
@@ -270,9 +270,9 @@ each is held in (`Physical`, `Code in box`, `Digital`):
 **`edition_types`** (ADR-0024) are the kinds of edition, like `missing_items`: unprefixed
 for the whole edition (every copy), or every value prefixed with its copy. That all-or-none is
 the column's own: a condition for the whole edition beside kinds per copy is valid.
-`edition_title` never repeats a kind recorded here: it is the title the copies share.
+`printed_title` never repeats a kind recorded here: it is the title the copies share.
 
-**`edition_title`** (ADR-0030) is unprefixed when every copy carries the same printed title,
+**`printed_title`** (ADR-0030) is unprefixed when every copy carries the same printed title,
 and prefixed, `<copy>:<title>`, when they do not, as copies in other languages or releases
 printed under other names:
 
@@ -280,7 +280,7 @@ printed under other names:
 original_title: The Polar Express
 formats:        Blu-ray
 condition:      Blu-ray:4|Blu-ray#2:5
-edition_title:  Blu-ray:Der Polarexpress|Blu-ray#2:Polar Express
+printed_title:  Blu-ray:Der Polarexpress|Blu-ray#2:Polar Express
 ```
 
 - All values prefixed or none. Prefixed, every copy of the row has exactly one title, a copy
@@ -290,14 +290,14 @@ edition_title:  Blu-ray:Der Polarexpress|Blu-ray#2:Polar Express
   platform names never contain `:`, so a title's own colon (*Gladiator: El gladiador*) is
   never taken for one. A title never contains `|`.
 - Its prefixes are copies as those of the other columns, and must not disagree with them.
-- **The title a row is shown and sorted by** is its unprefixed `edition_title`, or, when
+- **The title a row is shown and sorted by** is its unprefixed `printed_title`, or, when
   prefixed, its `original_title`: the title its copies share. A search by title looks in
-  `original_title` and in every copy's `edition_title`.
+  `original_title` and in every copy's `printed_title`.
 
 ### Finding a row
 
 The work is identified by its `original_title` and `release_date` (the year; the `creator`
-too when that is not enough, as remakes share an original title), not by `edition_title`: two
+too when that is not enough, as remakes share an original title), not by `printed_title`: two
 rows can share a translated title, and one row can have several (ADR-0030). An item whose
 cover shows a translated title is looked for by its original title:
 
@@ -305,7 +305,7 @@ cover shows a translated title is looked for by its original title:
 - a row has it: the item is another copy of that row, unless one of its copies is that very
   one (same format or platform, kind of edition and printed title), which makes it a
   duplicate. A new copy is added to the row (ADR-0022, ADR-0025); if its printed title
-  differs from the row's, `edition_title` becomes prefixed.
+  differs from the row's, `printed_title` becomes prefixed.
 
 ## Original titles
 
@@ -332,7 +332,7 @@ the `release_date` of that version, even beside a row for the original.
 
 An **edition** is the same work in another package or with its add-ons: Game of the Year,
 Complete, Collector's, steelbook, budget re-release… It is a copy of the same row, recorded in
-`edition_types`, and `edition_title` does not repeat it (ADR-0024).
+`edition_types`, and `printed_title` does not repeat it (ADR-0024).
 
 When in doubt: if the box names a version that changes the game itself, it is a version; if it
 only adds packaging, extras or the existing add-ons, it is an edition.
@@ -348,7 +348,7 @@ only adds packaging, extras or the existing add-ons, it is an edition.
   about a place a title is *about* or *set in* are fine (`hong-kong` on a game set there,
   `hollywood` on a film about it), as are styles that carry a country in their name (`anime`,
   `nordic-noir`, `italian-exploitation`).
-- Forbidden tags: `box-set` (box-set membership goes in `edition_title`/`notes`), and the tags
+- Forbidden tags: `box-set` (box-set membership goes in `printed_title`/`notes`), and the tags
   that named actors before ADR-0013 (`adam-sandler`, `al-pacino`, `arnold-schwarzenegger`, `bill-murray`, `bob-odenkirk`, `brad-pitt`, `bruce-willis`, `bud-spencer`, `cantinflas`, `charlie-chaplin`, `charlie-sheen`, `charlton-heston`, `christian-bale`, `christopher-lee`, `clint-eastwood`, `daniel-day-lewis`, `dean-martin`, `denzel-washington`, `eddie-murphy`, `jackie-chan`, `jerry-lewis`, `jet-li`, `jim-carrey`, `john-wayne`, `julia-roberts`, `keanu-reeves`, `kevin-costner`, `kurt-russell`, `leslie-nielsen`, `martin-lawrence`, `mel-gibson`, `michael-douglas`, `nicolas-cage`, `rob-schneider`, `robert-de-niro`, `robin-williams`, `ryan-gosling`, `sacha-baron-cohen`, `sean-connery`, `stephen-chow`, `sylvester-stallone`, `terence-hill`, `tom-cruise`, `tom-hanks`, `van-damme`, `viggo-mortensen`, `vin-diesel`, `will-ferrell`): those people go in `actors`; and the nationality tags moved to `countries` by ADR-0017 (`mexican-cinema`, `spanish-cinema`, `french-cinema`, `british-cinema`, `japanese-cinema`, `italian-cinema`, `german-cinema`, `korean-cinema`, `norwegian-cinema`, `indonesian-cinema`, `spanish-director`, `french`, `british`, `hong-kong-cinema`).
 
 The canonical tables live in `schema/schema.json` (`vocabularies`); new synonyms found later are
@@ -404,24 +404,24 @@ added there and here through an ADR.
 
 ```csv
 # movies.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
 MOV-0001,Blade Runner,Blade Runner,"A blade runner must hunt down four replicants who have returned to Earth.",sci-fi|noir,Ridley Scott,Blu-ray,1982-06-25,true,4,slipcover,9,cyberpunk|classic,"Final Cut edition",true,US,,true,Harrison Ford|Rutger Hauer|Sean Young
 
 # video_games.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,platform,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,platform,actors
 GAM-0001,Zelda no Densetsu: Toki no Ocarina,The Legend of Zelda: Ocarina of Time,"Link travels through time to stop Ganondorf.",action-adventure,Nintendo EAD,Physical,1998-11-21,true,3,box|manual,10,nintendo|retro,"Loose cartridge",true,JP,,,N64,
 GAM-0002,Fallout 3,Fallout 3,"A vault dweller leaves the shelter to search for his father in post-nuclear Washington.",action-rpg,Bethesda Game Studios,Physical,2008-10-28,false,PS3:5|Xbox 360:3,Xbox 360:manual,,post-apocalyptic,,false,US,PS3:collectors,,PS3|Xbox 360,
 
 # books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
 BOK-0001,Dune,Dune,"Paul Atreides and his family take control of the desert planet Arrakis.",sci-fi,Frank Herbert,Hardcover,1965-08-01,false,4,dust_jacket,,classic|saga,,false,US,,,,,
 
 # technical_books.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
 TEC-0001,Clean Code: A Handbook of Agile Software Craftsmanship,Clean Code,"Principles and practices for writing readable, maintainable code.",software-craftsmanship|refactoring,Robert C. Martin,Paperback,2008,false,4,,,,,false,US,,,9780132350884,Prentice Hall,
 
 # series.csv
-id,original_title,edition_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,series_type,seasons,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,series_type,seasons,actors
 SER-0001,The Walking Dead,The Walking Dead: Primera temporada,"A sheriff's deputy wakes from a coma into a world overrun by the dead.",horror|drama,Frank Darabont,DVD,2010,false,,,,zombies|post-apocalyptic,,false,US,,,series,1,Andrew Lincoln|Jon Bernthal|Sarah Wayne Callies
 ```
 
@@ -483,7 +483,7 @@ id,status,priority,media_type,original_title,creator,release_date,formats,platfo
 | 7 | `release_date` | date | No | Of the original release: `YYYY-MM-DD` or `YYYY`. |
 | 8 | `formats` | list | No | Formats that would do, from that media type's formats; several means any of them, empty means any. |
 | 9 | `platform` | list | No | Video games only, from the platforms vocabulary; empty for other media types. Several means any of them. |
-| 10 | `edition` | text | No | A particular edition, free text (`Steelbook 4K`). Not `edition_title`, which is read from a copy. |
+| 10 | `edition` | text | No | A particular edition, free text (`Steelbook 4K`). Not `printed_title`, which is read from a copy. |
 | 11 | `links` | list | No | Absolute `http://` or `https://` URLs, `\|`-separated; a URL containing `\|` is written with it encoded (`%7C`). |
 | 12 | `notes` | text | No | Free text. |
 | 13 | `created` | date | Yes | When the wish was noted, `YYYY-MM-DD`. |

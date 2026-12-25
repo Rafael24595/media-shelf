@@ -9,7 +9,7 @@ in an ADR before it is applied.
 | ADR | Title | Status | Date |
 |---|---|---|---|
 | [0001](0001-initial-csv-schema.md) | Initial CSV schema | Accepted; amended by 0029 | 2026-11-09 |
-| [0002](0002-split-title-into-original-and-edition.md) | Split `title` into `original_title` and `edition_title` | Accepted; amended by 0030 | 2026-11-09 |
+| [0002](0002-split-title-into-original-and-edition.md) | Split `title` into `original_title` and `edition_title` | Accepted; amended by 0030, 0031 | 2026-11-09 |
 | [0003](0003-one-file-per-media-type.md) | One CSV file per media type | Accepted | 2026-11-09 |
 | [0004](0004-review-tracking.md) | Review tracking (`reviewed` flag and review queue) | Accepted; amended by 0023 | 2026-11-09 |
 | [0005](0005-data-conventions.md) | Data conventions (platform names, original titles, tags and genres) | Accepted; amended by 0026 | 2026-11-10 |
@@ -37,7 +37,8 @@ in an ADR before it is applied.
 | [0027](0027-linking-photos-to-a-row.md) | Linking photos to a row without changing it | Accepted | 2026-12-14 |
 | [0028](0028-favorites.md) | Favourites | Accepted | 2026-12-17 |
 | [0029](0029-nothing-physical-on-digital-copies.md) | No condition or missing pieces on digital copies | Accepted | 2026-12-17 |
-| [0030](0030-edition-titles-per-copy.md) | Edition titles per copy | Accepted | 2026-12-25 |
+| [0030](0030-edition-titles-per-copy.md) | Edition titles per copy | Accepted; amended by 0031 | 2026-12-25 |
+| [0031](0031-printed-title.md) | `edition_title` renamed `printed_title` | Accepted | 2026-12-25 |
 
 ## Process
 

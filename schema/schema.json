@@ -1,6 +1,6 @@
 {
   "$comment": "Machine-readable definition of the media-shelf data files (kept in the data/ folder of the separate media-shelf-data repository, ADR-0008, ADR-0010). File names are relative to that data folder. Single source of truth for tools (validator, UI). Human-readable rules: docs/csv-schema.md. Changes require an ADR.",
-  "version": "ADR-0030",
+  "version": "ADR-0031",
   "file_conventions": {
     "encoding": "utf-8",
     "bom": false,
@@ -22,10 +22,10 @@
       "description": "Title of the original release in its original language (romanized for non-Latin scripts)"
     },
     {
-      "name": "edition_title",
+      "name": "printed_title",
       "type": "text",
       "required": true,
-      "description": "Title as printed on the owned copy, standard capitalization, without the kind of edition that edition_types records; with copies of different editions, the title they share (ADR-0024). When the copies carry different titles, each copy's own, prefixed with it (the media type's copies_by values), Blu-ray:Der Polarexpress|Blu-ray#2:Polar Express; the text before the first colon is a prefix only when it is a copy of the row. Never contains |. Prefixed, the row is shown and sorted by original_title (ADR-0030)"
+      "description": "Title as printed on the owned copy, standard capitalization, without the kind of edition that edition_types records; with copies of different editions, the title they share (ADR-0024). When the copies carry different titles, each copy's own, prefixed with it (the media type's copies_by values), Blu-ray:Der Polarexpress|Blu-ray#2:Polar Express; the text before the first colon is a prefix only when it is a copy of the row. Never contains |. Prefixed, the row is shown and sorted by original_title (ADR-0030). Named edition_title until ADR-0031"
     },
     {
       "name": "synopsis",
@@ -790,7 +790,7 @@
   },
   "identifying_fields": [
     "original_title",
-    "edition_title",
+    "printed_title",
     "creator",
     "release_date",
     "formats"
@@ -956,7 +956,7 @@
         "name": "edition",
         "type": "text",
         "required": false,
-        "description": "A particular edition, free text (not edition_title)"
+        "description": "A particular edition, free text (not printed_title)"
       },
       {
         "name": "links",

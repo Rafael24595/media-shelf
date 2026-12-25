@@ -78,7 +78,7 @@ Tools must keep fields they do not know when they rewrite a request.
   "summary": "Box set REV-0003 holds four films; two were already rows.",
   "operations": [
     { "op": "add_row", "media": "movie", "ref": "t1",
-      "fields": { "original_title": "Tremors", "edition_title": "Temblores", "formats": "DVD", "consumed": "false", "reviewed": "false" },
+      "fields": { "original_title": "Tremors", "printed_title": "Temblores", "formats": "DVD", "consumed": "false", "reviewed": "false" },
       "why": "Listed on the back of the set.", "evidence": ["REV-0003_back.jpg, top left", "https://…"],
       "photos": ["REV-0003_back.jpg"] },
     { "op": "update_row", "media": "movie", "id": "MOV-0050",

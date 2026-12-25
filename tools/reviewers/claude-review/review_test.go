@@ -64,7 +64,7 @@ func read(t *testing.T, path string) map[string]any {
 func TestAProposalIsWrittenIntoTheRequest(t *testing.T) {
 	path := setup(t, "pending")
 	var calls []call
-	msg := "Here it is:\n" + `{"summary":"One film.","operations":[{"op":"add_row","media":"movie","fields":{"edition_title":"Alien"}}]}`
+	msg := "Here it is:\n" + `{"summary":"One film.","operations":[{"op":"add_row","media":"movie","fields":{"printed_title":"Alien"}}]}`
 	out, err := job(path, fake(answer(msg), "", 0, nil, &calls)).do(context.Background())
 	require.Nil(t, err)
 	assert.False(t, out.failed)
