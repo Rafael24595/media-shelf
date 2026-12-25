@@ -46,7 +46,9 @@ Photos are in `media-shelf-data/.source/` (`pending/`, `pending/processed/`, `re
   `docs/csv-schema.md` (ADR-0022, ADR-0024): a merge that adds a copy prefixes `condition`,
   `missing_items` and `edition_types` when the copies differ (a second copy of the same platform
   or format numbered, `PS3#2`, ADR-0025), and in video games `formats` too when
-  the platforms differ in it.
+  the platforms differ in it; `edition_title` too when the new copy's printed title differs
+  (ADR-0030). An item is looked for by its `original_title` and year, even when its cover
+  shows a translated title: a row found means a new copy of it.
 - The kind of edition (Game of the Year, Collector's…) goes in `edition_types`, never in
   `edition_title`; a remaster, remake or Definitive Edition is another version with its own
   row (*Versions and editions* in `docs/csv-schema.md`, ADR-0024).

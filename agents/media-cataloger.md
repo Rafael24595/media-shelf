@@ -37,7 +37,11 @@ auditor's job.
    The kind of edition goes in `edition_types` from its vocabulary (`collectors`, `steelbook`,
    `goty`…; empty for a standard one), per copy when they differ (`PS3:collectors`), and
    `edition_title` leaves it out (`Borderlands 2`, not *Borderlands 2: Game of the Year
-   Edition*), so with different editions it is the title the copies share. A remaster, remake
+   Edition*), so with different editions it is the title the copies share; when the copies'
+   printed titles differ (another language, another release name), each copy's own, prefixed:
+   `Blu-ray:Der Polarexpress|Blu-ray#2:Polar Express` (ADR-0030). Always give the
+   `original_title` you identified, even when the cover shows only a translated title: it is
+   what the duplicates check looks for. A remaster, remake
    or Definitive Edition is another **version**, not a kind of edition: its own row, with its
    name in `original_title` and its own `release_date` (Versions and editions in
    `docs/csv-schema.md`). In video games

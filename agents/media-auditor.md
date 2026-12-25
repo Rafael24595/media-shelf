@@ -48,9 +48,13 @@ Read `docs/csv-schema.md`, `CLAUDE.md` and the data file of each media type in t
    not the kind of edition that `edition_types` records (GOTY, Collector's…). A remaster,
    remake or Definitive Edition is its own version: its own row and `original_title`.
 4. **Synopsis:** accurate, 1–2 sentences, English, not copied from a source.
-5. **Duplicates:** search the data file by `original_title` and by `edition_title`
-   (case- and accent-insensitive). A match means the row must be merged into the existing one
-   (add the new format), not added.
+5. **Duplicates:** search the data file by `original_title` and year first (the creator too
+   when needed, as remakes share an original title), then by every copy's `edition_title`
+   (case- and accent-insensitive; Finding a row in `docs/csv-schema.md`, ADR-0030). A match
+   is another copy of the existing row, to be merged into it (add the new format, platform or
+   numbered copy, prefixing `edition_title` when its printed title differs), not added; a
+   copy the row already has (same format or platform, kind of edition and printed title) is
+   a duplicate.
 6. **Batch consistency:** the same title must not appear twice in the batch.
 
 ## Output (exactly this structure, in English)

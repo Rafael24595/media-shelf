@@ -41,7 +41,7 @@ previous commit (ADR-0009).
 | Quoting | Fields containing commas, double quotes or line breaks are wrapped in double quotes; inner double quotes are doubled (`""`). |
 | Multi-value separator | `\|` (pipe), no surrounding spaces, no empty items. |
 | Header | Mandatory, exactly as defined below, in this order. |
-| One row per title | The same title owned in several editions/formats is a single row with several `formats` (in video games, several `platform`s). Without prefixes, `condition` and `missing_items` describe the edition as a whole (for separate copies, the worst copy and what is missing from any of them); with [copies](#copies), each value carries its copy (ADR-0022), and `edition_types` tells the kind of edition of each copy (ADR-0024). |
+| One row per title | The same title owned in several editions/formats is a single row with several `formats` (in video games, several `platform`s); the work is identified by `original_title` and `release_date` (see [Finding a row](#finding-a-row), ADR-0030). Without prefixes, `condition` and `missing_items` describe the edition as a whole (for separate copies, the worst copy and what is missing from any of them); with [copies](#copies), each value carries its copy (ADR-0022), and `edition_types` tells the kind of edition of each copy (ADR-0024). |
 
 ## Headers
 
@@ -68,7 +68,7 @@ id,original_title,edition_title,synopsis,genre,creator,formats,release_date,cons
 |---|---|---|---|---|
 | 1 | `id` | text | Yes | `<PREFIX>-<NNNN>` (prefix of the file, four digits, zero-padded), e.g. `MOV-0001`. Sequential per file, unique across all files. Never reused or renumbered. |
 | 2 | `original_title` | text | Yes | Title of the original release **in its original language** — never an English or other international title for a non-English work. Non-Latin scripts are romanized (see [Original titles](#original-titles)). |
-| 3 | `edition_title` | text | Yes | Title as printed on the owned copy, with standard capitalization (as in the Spanish distributor/FilmAffinity listing, not ALL CAPS). Equal to `original_title` when they match. For an item inside a box set whose own title is not visible, the box-set title. Without the kind of edition that [`edition_types`](#edition_types-vocabulary) records (`Borderlands 2`, not *Borderlands 2: Game of the Year Edition*), so with copies of different editions it is the title they share (`Fallout 3`); a version's own name stays (*Mafia: Edición definitiva*), see [Versions and editions](#versions-and-editions) (ADR-0024). |
+| 3 | `edition_title` | text | Yes | Title as printed on the owned copy, with standard capitalization (as in the Spanish distributor/FilmAffinity listing, not ALL CAPS). Equal to `original_title` when they match. For an item inside a box set whose own title is not visible, the box-set title. Without the kind of edition that [`edition_types`](#edition_types-vocabulary) records (`Borderlands 2`, not *Borderlands 2: Game of the Year Edition*), so with copies of different editions it is the title they share (`Fallout 3`); a version's own name stays (*Mafia: Edición definitiva*), see [Versions and editions](#versions-and-editions) (ADR-0024). Unprefixed when every copy carries the same title; when they do not, each copy's own, prefixed with it (`Blu-ray:Der Polarexpress\|Blu-ray#2:Polar Express`), and the row is then shown by its `original_title` (see [Copies](#copies), ADR-0030). Never contains `\|`. |
 | 4 | `synopsis` | text | No | 1–2 sentences, in English, written in our own words (never copied). |
 | 5 | `genre` | list | No | English, lowercase, hyphens instead of spaces, e.g. `sci-fi\|martial-arts`. Canonical forms only (see [Tags and genres](#tags-and-genres)). |
 | 6 | `creator` | list | No | Movies: director. Video games: developer studio. Books and technical books: author. Series: creator/showrunner. |
@@ -128,7 +128,8 @@ follow the same rules; moving a title from one to the other gives it a new id.
 
 Documentation and all free-text data (`synopsis`, `genre`, `tags`, `notes`) are in **English**.
 Titles are kept as published: `original_title` in the original language and `edition_title`
-as printed on the owned copy, without the kind of edition (ADR-0024).
+as printed on the owned copies, without the kind of edition (ADR-0024), each copy's own when
+they differ (ADR-0030).
 
 ## Vocabularies
 
@@ -270,6 +271,41 @@ each is held in (`Physical`, `Code in box`, `Digital`):
 for the whole edition (every copy), or every value prefixed with its copy. That all-or-none is
 the column's own: a condition for the whole edition beside kinds per copy is valid.
 `edition_title` never repeats a kind recorded here: it is the title the copies share.
+
+**`edition_title`** (ADR-0030) is unprefixed when every copy carries the same printed title,
+and prefixed, `<copy>:<title>`, when they do not, as copies in other languages or releases
+printed under other names:
+
+```
+original_title: The Polar Express
+formats:        Blu-ray
+condition:      Blu-ray:4|Blu-ray#2:5
+edition_title:  Blu-ray:Der Polarexpress|Blu-ray#2:Polar Express
+```
+
+- All values prefixed or none. Prefixed, every copy of the row has exactly one title, a copy
+  named by no other field included, and at least two titles differ: titles all the same are
+  written once, unprefixed. A row with a single copy is never prefixed.
+- A value is prefixed when the text before its first `:` is a copy of the row; format and
+  platform names never contain `:`, so a title's own colon (*Gladiator: El gladiador*) is
+  never taken for one. A title never contains `|`.
+- Its prefixes are copies as those of the other columns, and must not disagree with them.
+- **The title a row is shown and sorted by** is its unprefixed `edition_title`, or, when
+  prefixed, its `original_title`: the title its copies share. A search by title looks in
+  `original_title` and in every copy's `edition_title`.
+
+### Finding a row
+
+The work is identified by its `original_title` and `release_date` (the year; the `creator`
+too when that is not enough, as remakes share an original title), not by `edition_title`: two
+rows can share a translated title, and one row can have several (ADR-0030). An item whose
+cover shows a translated title is looked for by its original title:
+
+- no row has it: a new row;
+- a row has it: the item is another copy of that row, unless one of its copies is that very
+  one (same format or platform, kind of edition and printed title), which makes it a
+  duplicate. A new copy is added to the row (ADR-0022, ADR-0025); if its printed title
+  differs from the row's, `edition_title` becomes prefixed.
 
 ## Original titles
 

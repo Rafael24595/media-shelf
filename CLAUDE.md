@@ -47,7 +47,10 @@ it: locations are configuration.
 5. **Right file, right id.** Each item goes to the file of its media type, with the next id of
    that file (`MOV-0714`, `GAM-0056`…). Ids are never reused or renumbered.
 6. **One row per title.** Several editions/formats of the same title share one row. Before
-   adding, look for the title in its file (by `original_title` and by `edition_title`).
+   adding, look for the work in its file by its `original_title` and year (the creator too
+   when needed), even when the copy in hand shows a translated title; a row found means a
+   new copy of it, unless that very copy is already there (Finding a row in
+   `docs/csv-schema.md`, ADR-0030).
 7. **Canonical values only.** `original_title` in the original language (romanized for
    non-Latin scripts), platforms and countries from their vocabularies, canonical tags and genres
    (`schema/schema.json`; see `docs/csv-schema.md`). If a new value is needed, extend the
