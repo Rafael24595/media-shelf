@@ -53,9 +53,11 @@ Photos are in `media-shelf-data/.source/` (`pending/`, `pending/processed/`, `re
   `printed_title`; a remaster, remake or Definitive Edition is another version with its own
   row (*Versions and editions* in `docs/csv-schema.md`, ADR-0024).
 - The owner's `note` in the request is part of the instructions.
-- Never invent data and never set personal fields (`consumed` other than `false`, `rating`,
-  `condition`, `missing_items`, `favorite`) unless the note states them. `favorite` is `true`
-  only when the note says so; otherwise leave it out (empty counts as `false`, ADR-0028).
+- Never invent data and never set personal fields (`consumed` other than `false`,
+  `consumed_on`, `rating`, `condition`, `missing_items`, `favorite`) unless the note states
+  them. `favorite` is `true` only when the note says so; otherwise leave it out (empty counts
+  as `false`, ADR-0028). Never set `created`: media-shelf-ui sets it when it applies a
+  proposal that adds a row (ADR-0032).
 - Never set `reviewed`: every row you add or change is left `reviewed=false` when applied,
   even if the note says the owner checked it; the owner marks it afterwards (ADR-0023).
 

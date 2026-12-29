@@ -7,7 +7,7 @@ machine-readable twin is [`schema/schema.json`](../schema/schema.json), which ev
 [`docs/adr/`](adr/README.md) and are only changed together, through an accepted ADR (see
 [ADR process](adr/README.md#process)).
 
-Current version: **ADR-0028** (2026-12-17)
+Current version: **ADR-0032** (2026-12-29)
 
 ## Files
 
@@ -47,19 +47,19 @@ previous commit (ADR-0009).
 
 ```csv
 # movies.csv
-id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,consumed_on,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,created,actors
 
 # video_games.csv
-id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,platform,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,consumed_on,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,created,platform,actors
 
 # books.csv
-id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,consumed_on,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,created,isbn,publisher,pages
 
 # technical_books.csv
-id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,consumed_on,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,created,isbn,publisher,pages
 
 # series.csv
-id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,series_type,seasons,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,consumed_on,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,created,series_type,seasons,actors
 ```
 
 ## Common core columns (all files)
@@ -75,15 +75,17 @@ id,original_title,printed_title,synopsis,genre,creator,formats,release_date,cons
 | 7 | `formats` | list | Yes | Owned formats, from the file's [formats vocabulary](#formats-vocabulary). In movies, series and books they name the copies; in video games the platforms do, and `formats` says what each copy is held in, unprefixed for every copy or prefixed per copy (see [Copies](#copies), ADR-0024). |
 | 8 | `release_date` | date | No | Original first release: `YYYY-MM-DD`, or `YYYY` if only the year is known. |
 | 9 | `consumed` | boolean | Yes | `true` = watched/played/read; `false` = pending (default when unknown). |
-| 10 | `condition` | integer 1–5 | No | Physical wear (see [scale](#condition-scale)). Never on a digital-only item or copy (ADR-0029). Per copy with a prefix, see [Copies](#copies). |
-| 11 | `missing_items` | list | No | Missing pieces from the [vocabulary](#missing_items-vocabulary). Empty = complete. Never on a digital-only item or copy (ADR-0029). Per copy with a prefix, see [Copies](#copies). |
-| 12 | `rating` | integer 1–10 | No | Personal rating. Only when `consumed` is `true`. |
-| 13 | `tags` | list | No | Free tags, English, lowercase, hyphens instead of spaces, e.g. `cyberpunk\|oscar-winner`. Canonical forms only; never repeat a genre of the same row (see [Tags and genres](#tags-and-genres)). |
-| 14 | `notes` | text | No | Free notes, in English. |
-| 15 | `reviewed` | boolean | Yes | `true` = the owner confirmed the row's identification and data against the owned copy; `false` = not confirmed (default for new rows). Only the owner sets `true` (in media-shelf-ui, or telling Claude explicitly). Any change to the row not made by the owner by hand (a proposal applied, a change by Claude) resets it to `false`, whatever the field (ADR-0023). |
-| 16 | `countries` | list | No | Where the title comes from, as [country codes](#countries-vocabulary), the main one first, no repeats (ADR-0017). Movies and series: the production countries, as in the credits or the title's Wikipedia article. Video games: the country of the developer studio (`creator`), not of the publisher. Books and technical books: the author's country (with several authors, theirs in the order of `creator`). "Hollywood" is not a country: American films are `US`. Empty = unknown. Like any field, changed by a proposal or by Claude it resets `reviewed` (ADR-0023). |
-| 17 | `edition_types` | list | No | The kind of edition, from the [vocabulary](#edition_types-vocabulary): empty = a standard edition. Unprefixed for the whole edition, or per copy with a prefix (`PS3:collectors`), see [Copies](#copies) (ADR-0024). `other` requires an explanation in `notes`. |
-| 18 | `favorite` | boolean | No | `true` = one of the owner's favourites, whatever the `rating` (a personal attachment, not a grade; it needs no rating and may be unconsumed). `false` or empty = not a favourite: empty counts as `false` (ADR-0028). Personal: only the owner sets it, cataloguers and reviewers leave it empty. |
+| 10 | `consumed_on` | date | No | When it was last consumed: the day it went back to the shelf (a game when set aside for the next one, not when it was started). `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, the parts in that order only. Only when `consumed` is `true`: otherwise a warning, never an error. Personal: only the owner sets it, cataloguers and reviewers leave it empty; media-shelf-ui sets it to the day an item is marked consumed and clears it when unmarked (ADR-0032). |
+| 11 | `condition` | integer 1–5 | No | Physical wear (see [scale](#condition-scale)). Never on a digital-only item or copy (ADR-0029). Per copy with a prefix, see [Copies](#copies). |
+| 12 | `missing_items` | list | No | Missing pieces from the [vocabulary](#missing_items-vocabulary). Empty = complete. Never on a digital-only item or copy (ADR-0029). Per copy with a prefix, see [Copies](#copies). |
+| 13 | `rating` | integer 1–10 | No | Personal rating. Only when `consumed` is `true`. |
+| 14 | `tags` | list | No | Free tags, English, lowercase, hyphens instead of spaces, e.g. `cyberpunk\|oscar-winner`. Canonical forms only; never repeat a genre of the same row (see [Tags and genres](#tags-and-genres)). |
+| 15 | `notes` | text | No | Free notes, in English. |
+| 16 | `reviewed` | boolean | Yes | `true` = the owner confirmed the row's identification and data against the owned copy; `false` = not confirmed (default for new rows). Only the owner sets `true` (in media-shelf-ui, or telling Claude explicitly). Any change to the row not made by the owner by hand (a proposal applied, a change by Claude) resets it to `false`, whatever the field (ADR-0023). |
+| 17 | `countries` | list | No | Where the title comes from, as [country codes](#countries-vocabulary), the main one first, no repeats (ADR-0017). Movies and series: the production countries, as in the credits or the title's Wikipedia article. Video games: the country of the developer studio (`creator`), not of the publisher. Books and technical books: the author's country (with several authors, theirs in the order of `creator`). "Hollywood" is not a country: American films are `US`. Empty = unknown. Like any field, changed by a proposal or by Claude it resets `reviewed` (ADR-0023). |
+| 18 | `edition_types` | list | No | The kind of edition, from the [vocabulary](#edition_types-vocabulary): empty = a standard edition. Unprefixed for the whole edition, or per copy with a prefix (`PS3:collectors`), see [Copies](#copies) (ADR-0024). `other` requires an explanation in `notes`. |
+| 19 | `favorite` | boolean | No | `true` = one of the owner's favourites, whatever the `rating` (a personal attachment, not a grade; it needs no rating and may be unconsumed). `false` or empty = not a favourite: empty counts as `false` (ADR-0028). Personal: only the owner sets it, cataloguers and reviewers leave it empty. |
+| 20 | `created` | date | No | When the row was added, `YYYY-MM-DD`, as the wishlist's and the queue's `created`. Set by whoever adds the row (media-shelf-ui, when it saves a new item or applies a proposal that adds one), never changed afterwards. Not a date: a warning (ADR-0032). |
 
 ## Type-specific columns
 
@@ -404,24 +406,24 @@ added there and here through an ADR.
 
 ```csv
 # movies.csv
-id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,consumed_on,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,created,actors
 MOV-0001,Blade Runner,Blade Runner,"A blade runner must hunt down four replicants who have returned to Earth.",sci-fi|noir,Ridley Scott,Blu-ray,1982-06-25,true,4,slipcover,9,cyberpunk|classic,"Final Cut edition",true,US,,true,Harrison Ford|Rutger Hauer|Sean Young
 
 # video_games.csv
-id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,platform,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,consumed_on,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,created,platform,actors
 GAM-0001,Zelda no Densetsu: Toki no Ocarina,The Legend of Zelda: Ocarina of Time,"Link travels through time to stop Ganondorf.",action-adventure,Nintendo EAD,Physical,1998-11-21,true,3,box|manual,10,nintendo|retro,"Loose cartridge",true,JP,,,N64,
 GAM-0002,Fallout 3,Fallout 3,"A vault dweller leaves the shelter to search for his father in post-nuclear Washington.",action-rpg,Bethesda Game Studios,Physical,2008-10-28,false,PS3:5|Xbox 360:3,Xbox 360:manual,,post-apocalyptic,,false,US,PS3:collectors,,PS3|Xbox 360,
 
 # books.csv
-id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,consumed_on,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,created,isbn,publisher,pages
 BOK-0001,Dune,Dune,"Paul Atreides and his family take control of the desert planet Arrakis.",sci-fi,Frank Herbert,Hardcover,1965-08-01,false,4,dust_jacket,,classic|saga,,false,US,,,,,
 
 # technical_books.csv
-id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,isbn,publisher,pages
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,consumed_on,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,created,isbn,publisher,pages
 TEC-0001,Clean Code: A Handbook of Agile Software Craftsmanship,Clean Code,"Principles and practices for writing readable, maintainable code.",software-craftsmanship|refactoring,Robert C. Martin,Paperback,2008,false,4,,,,,false,US,,,9780132350884,Prentice Hall,
 
 # series.csv
-id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,series_type,seasons,actors
+id,original_title,printed_title,synopsis,genre,creator,formats,release_date,consumed,consumed_on,condition,missing_items,rating,tags,notes,reviewed,countries,edition_types,favorite,created,series_type,seasons,actors
 SER-0001,The Walking Dead,The Walking Dead: Primera temporada,"A sheriff's deputy wakes from a coma into a world overrun by the dead.",horror|drama,Frank Darabont,DVD,2010,false,,,,zombies|post-apocalyptic,,false,US,,,series,1,Andrew Lincoln|Jon Bernthal|Sarah Wayne Callies
 ```
 
@@ -451,7 +453,7 @@ id,status,reason,media_type,description,question,candidates,photo,location,relat
 | 11 | `created` | date | Yes | `YYYY-MM-DD`. |
 | 12 | `resolved` | date | No | `YYYY-MM-DD`; required when `status` is not `open`. |
 | 13 | `resolution` | text | No | What was decided / which rows were added or changed; required when `status` is not `open`. |
-| 14 | `notes` | text | No | Free notes. |
+| 15 | `notes` | text | No | Free notes. |
 
 | `reason` | Meaning |
 |---|---|
@@ -485,7 +487,7 @@ id,status,priority,media_type,original_title,creator,release_date,formats,platfo
 | 9 | `platform` | list | No | Video games only, from the platforms vocabulary; empty for other media types. Several means any of them. |
 | 10 | `edition` | text | No | A particular edition, free text (`Steelbook 4K`). Not `printed_title`, which is read from a copy. |
 | 11 | `links` | list | No | Absolute `http://` or `https://` URLs, `\|`-separated; a URL containing `\|` is written with it encoded (`%7C`). |
-| 12 | `notes` | text | No | Free text. |
+| 13 | `notes` | text | No | Free text. |
 | 13 | `created` | date | Yes | When the wish was noted, `YYYY-MM-DD`. |
 | 14 | `closed` | date | No | `YYYY-MM-DD`; required when `status` is not `wanted`, empty when it is. |
 | 15 | `acquired_id` | text | No | Id of the item bought (`MOV-0731`); it must exist in the data file of `media_type`. Required when `status` is `acquired`, empty otherwise. |

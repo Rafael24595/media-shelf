@@ -60,7 +60,9 @@ it: locations are configuration.
 9. **Personal fields come from the owner.** `consumed`, `rating`, `condition` and
    `missing_items` are only filled from what the owner says or what is clearly visible in a
    photo. `consumed` defaults to `false` when unknown. `favorite` only from what the owner
-   says; otherwise it stays empty (ADR-0028).
+   says; otherwise it stays empty (ADR-0028). `consumed_on` only from a date the owner
+   gives, otherwise empty: media-shelf-ui dates an item when it is marked consumed. `created`
+   is never set by hand: media-shelf-ui sets it when the row is added (ADR-0032).
 10. **`reviewed` belongs to the owner.** New rows always get `reviewed=false`. Only the owner
     sets `true`: in media-shelf-ui, or telling Claude explicitly to mark given rows. Any change
     to a row not made by the owner by hand resets it to `false`, whatever the field, also when
