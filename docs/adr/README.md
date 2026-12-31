@@ -15,7 +15,7 @@ in an ADR before it is applied.
 | [0005](0005-data-conventions.md) | Data conventions (platform names, original titles, tags and genres) | Accepted; amended by 0026 | 2026-11-10 |
 | [0006](0006-machine-readable-schema-and-go-validator.md) | Machine-readable schema and Go validator | Accepted | 2026-11-10 |
 | [0007](0007-rename-to-media-shelf.md) | Rename the project to media-shelf | Accepted | 2026-11-10 |
-| [0008](0008-separate-data-repository.md) | Separate data repository with a schema-version manifest | Accepted (partially superseded by ADR-0009) | 2026-11-10 |
+| [0008](0008-separate-data-repository.md) | Separate data repository with a schema-version manifest | Accepted (partially superseded by ADR-0009); amended by 0034 | 2026-11-10 |
 | [0009](0009-self-contained-data-repository.md) | Self-contained data repository without archive copies | Accepted (partially superseded by ADR-0010) | 2026-11-10 |
 | [0010](0010-data-folder-and-photo-sources.md) | Data folder and photo sources in the data repository | Accepted | 2026-11-10 |
 | [0011](0011-review-requests-and-proposals.md) | Review requests and proposals | Accepted; amended by 0027 | 2026-11-10 |
@@ -39,8 +39,9 @@ in an ADR before it is applied.
 | [0029](0029-nothing-physical-on-digital-copies.md) | No condition or missing pieces on digital copies | Accepted | 2026-12-17 |
 | [0030](0030-edition-titles-per-copy.md) | Edition titles per copy | Accepted; amended by 0031 | 2026-12-25 |
 | [0031](0031-printed-title.md) | `edition_title` renamed `printed_title` | Accepted | 2026-12-25 |
-| [0032](0032-when-an-item-was-added-and-consumed.md) | When an item was added, and when it was consumed | Accepted | 2026-12-29 |
+| [0032](0032-when-an-item-was-added-and-consumed.md) | When an item was added, and when it was consumed | Accepted; amended by 0034 | 2026-12-29 |
 | [0033](0033-a-colour-per-media-type.md) | A colour per media type | Accepted | 2026-12-31 |
+| [0034](0034-what-a-migration-made-up.md) | What a migration made up | Accepted | 2026-12-31 |
 
 ## Process
 

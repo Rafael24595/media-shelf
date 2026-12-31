@@ -526,6 +526,18 @@ It is required. The validator reports an error when it is missing, invalid, or w
 not write data. A schema change is completed by migrating the data and updating this file in
 the data repository.
 
+It may also say what a migration wrote in place of what the data did not know (`migrated`,
+ADR-0034), so the tools can tell it from what was set:
+
+```json
+{ "schema_version": "ADR-0034", "migrated": { "consumed_on": { "value": "2026", "on": "2026-12-29" } } }
+```
+
+`consumed_on` is the value the ADR-0032 migration gave every consumed row, a year, and the day
+it ran: a row whose `consumed_on` equals that value was consumed before that day, when is not
+known. The tools count it apart from what was consumed in that year. A folder that had no rows
+when migrated has no `migrated`. A malformed `migrated` is a warning.
+
 ## Validation
 
 `media-shelf-ui validate` (repository `media-shelf-ui`) checks every file of the data
