@@ -10,7 +10,7 @@ in an ADR before it is applied.
 |---|---|---|---|
 | [0001](0001-initial-csv-schema.md) | Initial CSV schema | Accepted; amended by 0029 | 2026-11-09 |
 | [0002](0002-split-title-into-original-and-edition.md) | Split `title` into `original_title` and `edition_title` | Accepted; amended by 0030, 0031, 0032 | 2026-11-09 |
-| [0003](0003-one-file-per-media-type.md) | One CSV file per media type | Accepted | 2026-11-09 |
+| [0003](0003-one-file-per-media-type.md) | One CSV file per media type | Accepted; amended by 0033 | 2026-11-09 |
 | [0004](0004-review-tracking.md) | Review tracking (`reviewed` flag and review queue) | Accepted; amended by 0023 | 2026-11-09 |
 | [0005](0005-data-conventions.md) | Data conventions (platform names, original titles, tags and genres) | Accepted; amended by 0026 | 2026-11-10 |
 | [0006](0006-machine-readable-schema-and-go-validator.md) | Machine-readable schema and Go validator | Accepted | 2026-11-10 |
@@ -40,6 +40,7 @@ in an ADR before it is applied.
 | [0030](0030-edition-titles-per-copy.md) | Edition titles per copy | Accepted; amended by 0031 | 2026-12-25 |
 | [0031](0031-printed-title.md) | `edition_title` renamed `printed_title` | Accepted | 2026-12-25 |
 | [0032](0032-when-an-item-was-added-and-consumed.md) | When an item was added, and when it was consumed | Accepted | 2026-12-29 |
+| [0033](0033-a-colour-per-media-type.md) | A colour per media type | Accepted | 2026-12-31 |
 
 ## Process
 

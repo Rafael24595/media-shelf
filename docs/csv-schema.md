@@ -15,16 +15,19 @@ All files sit in the `data/` folder of the data repository (`media-shelf-data/da
 *data folder*, ADR-0010). One file per media type; every file must exist, with at least its
 header.
 
-| File | Media type | `id` prefix | Type-specific columns |
-|---|---|---|---|
-| `movies.csv` | Movies | `MOV-` | `actors` |
-| `video_games.csv` | Video games | `GAM-` | `platform`, `actors` |
-| `books.csv` | Books | `BOK-` | `isbn`, `publisher`, `pages` |
-| `technical_books.csv` | Technical books (ADR-0018) | `TEC-` | `isbn`, `publisher`, `pages` |
-| `series.csv` | TV series and miniseries | `SER-` | `series_type`, `seasons`, `actors` |
-| `review_queue.csv` | Items pending manual review (not media rows) | `REV-` | see [Review queue](#review-queue) |
-| `wishlist.csv` | Titles the owner wants (not media rows, ADR-0019) | `WSH-` | see [Wishlist](#wishlist) |
-| `shelf.json` | Manifest: the schema version the data conforms to | — | see [Manifest](#manifest) |
+| File | Media type | `id` prefix | Colour | Type-specific columns |
+|---|---|---|---|---|
+| `movies.csv` | Movies | `MOV-` | `petrol` | `actors` |
+| `video_games.csv` | Video games | `GAM-` | `ochre` | `platform`, `actors` |
+| `books.csv` | Books | `BOK-` | `terracotta` | `isbn`, `publisher`, `pages` |
+| `technical_books.csv` | Technical books (ADR-0018) | `TEC-` | `plum` | `isbn`, `publisher`, `pages` |
+| `series.csv` | TV series and miniseries | `SER-` | `slate` | `series_type`, `seasons`, `actors` |
+| `review_queue.csv` | Items pending manual review (not media rows) | `REV-` | — | see [Review queue](#review-queue) |
+| `wishlist.csv` | Titles the owner wants (not media rows, ADR-0019) | `WSH-` | — | see [Wishlist](#wishlist) |
+| `shelf.json` | Manifest: the schema version the data conforms to | — | — | see [Manifest](#manifest) |
+
+Each media type has a colour (`color` in `schema.json`, a name of the [`colors`
+vocabulary](#colors-vocabulary), ADR-0033): the tools mark what an item is by it.
 
 Photos are not part of the data. They live in the repository's git-ignored `.source/` folder
 (ADR-0010): `.source/pending/` for new photos to catalog (`processed/` once cataloged) and
@@ -134,6 +137,12 @@ as printed on the owned copies, without the kind of edition (ADR-0024), each cop
 they differ (ADR-0030).
 
 ## Vocabularies
+
+### `colors` vocabulary
+
+The colours a media type may have (ADR-0033): `petrol`, `ochre`, `terracotta`, `plum`,
+`slate`, `olive`, `rose`, `sand`. A name, not a code: each tool draws it as its themes do. Two
+types should not share one; a new type takes one not yet taken.
 
 ### `formats` vocabulary
 
