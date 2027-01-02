@@ -39,9 +39,10 @@ in an ADR before it is applied.
 | [0029](0029-nothing-physical-on-digital-copies.md) | No condition or missing pieces on digital copies | Accepted | 2026-12-17 |
 | [0030](0030-edition-titles-per-copy.md) | Edition titles per copy | Accepted; amended by 0031 | 2026-12-25 |
 | [0031](0031-printed-title.md) | `edition_title` renamed `printed_title` | Accepted | 2026-12-25 |
-| [0032](0032-when-an-item-was-added-and-consumed.md) | When an item was added, and when it was consumed | Accepted; amended by 0034 | 2026-12-29 |
+| [0032](0032-when-an-item-was-added-and-consumed.md) | When an item was added, and when it was consumed | Accepted; amended by 0034, 0035 | 2026-12-29 |
 | [0033](0033-a-colour-per-media-type.md) | A colour per media type | Accepted | 2026-12-31 |
 | [0034](0034-what-a-migration-made-up.md) | What a migration made up | Accepted | 2026-12-31 |
+| [0035](0035-no-consumed-on-in-the-future.md) | No consumed_on in the future | Accepted | 2027-01-02 |
 
 ## Process
 
